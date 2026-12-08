@@ -437,7 +437,7 @@ function draw(){
 // ---------- remote mode (GitHub Pages + MQTT relay; the ESP32 publishes, no laptop involved) ----------
 const KEY=(location.hash.match(/k=([0-9a-f]{24})/)||[])[1]||"";
 const REMOTE=!!KEY||location.protocol==="https:";  // remote view = opened with the private #k= link
-const TOPIC="srm/"+KEY,RS={state:null,history:null,settings:null,analytics:null,online:null};let mq=null,rsAt=0;
+let TOPIC="",AK=null;const RS={state:null,history:null,settings:null,analytics:null,online:null};let mq=null,rsAt=0;const sq={state:0,history:0,settings:0,analytics:0},ap={state:0,history:0,settings:0,analytics:0};
 if(REMOTE)document.body.classList.add("remote");
 // Minimal MQTT 3.1.1 client over secure WebSocket (QoS 0). Replaces a 370 KB library: no CDN download.
 function miniMqtt(url,id,on){
@@ -457,14 +457,32 @@ function miniMqtt(url,id,on){
   open();
   return{subscribe:tp=>ws.send(pkt(0x82,[0,1,...str(tp),0])),publish:(tp,s)=>ws.send(pkt(0x30,[...str(tp),...enc.encode(s)]))};
 }
-function startRemote(){
+// End-to-end encryption (docs/DECISIONS.md D17): topic id and AES-256-GCM key are derived from KEY; payload = base64(IV12 | ciphertext | tag16).
+const sha=async s=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+async function initCrypto(){
+  const t=await sha("srm-topic|"+KEY);TOPIC="srm/"+[...t].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);
+  AK=await crypto.subtle.importKey("raw",await sha("srm-enc|"+KEY),"AES-GCM",false,["encrypt","decrypt"]);
+}
+async function decryptMsg(m){
+  if(m.length>12000)throw 0;
+  const b=Uint8Array.from(atob(new TextDecoder().decode(m)),c=>c.charCodeAt(0));if(b.length<29)throw 0;
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},AK,b.slice(12)));
+}
+async function encryptMsg(s){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},AK,new TextEncoder().encode(s))),o=new Uint8Array(12+c.length);
+  o.set(iv);o.set(c,12);let t="";o.forEach(x=>t+=String.fromCharCode(x));return btoa(t);
+}
+async function startRemote(){
+  try{await initCrypto()}catch(e){$("linkTxt").textContent="This browser can't decrypt the data (needs a secure https page).";document.body.classList.add("lost");return}
   if(!KEY){$("linkTxt").textContent="This link is incomplete. Open the full link from your report.";document.body.classList.add("lost");return}
   mq=miniMqtt("wss://broker.hivemq.com:8884/mqtt","srmweb-"+Math.random().toString(16).slice(2,10),{
     up:()=>mq.subscribe(TOPIC+"/#"),down:()=>{},
-    msg:(tp,m)=>{const k=tp.slice(TOPIC.length+1),s=new TextDecoder().decode(m);
-      if(k==="online"){RS.online=s;if(s==="0")poll1();return}
-      if(k in RS){try{RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings,analytics:cleanAnalytics})[k](JSON.parse(s));
-        if(k==="state"){rsAt=RS.state.ts>1e9?Math.min(Date.now(),RS.state.ts*1000):Date.now();live(RS.state)}if(k==="analytics"){AN=RS.analytics;renderAn()}if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}}});
+    msg:async(tp,m)=>{const k=tp.slice(TOPIC.length+1);
+      if(k==="online"){const s=new TextDecoder().decode(m);if(s==="0"||s==="1"){RS.online=s;if(s==="0")poll1()}return}
+      if(!(k in RS))return;const n=++sq[k];
+      try{const s=await decryptMsg(m);if(n<ap[k])return;ap[k]=n;   // undecryptable or out-of-order messages are ignored
+        RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings,analytics:cleanAnalytics})[k](JSON.parse(s));
+        if(k==="state"){rsAt=RS.state.ts>1e9?Math.min(Date.now(),RS.state.ts*1000):Date.now();live(RS.state)}if(k==="analytics"){AN=RS.analytics;renderAn()}if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}});
 }
 // Data from the relay is untrusted (anyone holding the link could publish to the topic):
 // rebuild every message with only the expected fields, numbers checked, strings escaped.
@@ -516,7 +534,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
 let cfg=null,S=null;
 async function send(body){
   if(REMOTE)throw new Error("Settings can only be changed on your home Wi-Fi.");
-  const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(body)});
+  const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","X-SRM":"1"},body:new URLSearchParams(body)});
   const j=await r.json().catch(()=>({error:"No answer from the monitor"}));
   if(!r.ok)throw new Error(j.error||"Not saved");cfg=j;showCfg();return j;
 }
@@ -766,7 +784,7 @@ $("remBtn").addEventListener("click",async()=>{
   if(!confirm("Turn off remote access? You can only turn it back on from your home Wi-Fi."))return;
   const pw=$("remPw").value;if(!pw){m.textContent="Type the remote password first.";return}
   const ts=Math.floor(Date.now()/1000),sig=await hmacHex(pw,"remote_off|"+ts);
-  mq.publish(TOPIC+"/cmd",JSON.stringify({cmd:"remote_off",ts,sig}));m.textContent="Sent. Waiting for the monitor…";
+  mq.publish(TOPIC+"/cmd",await encryptMsg(JSON.stringify({cmd:"remote_off",ts,sig})));m.textContent="Sent. Waiting for the monitor…";
   setTimeout(()=>{m.textContent=RS.online==="0"||(RS.settings&&!RS.settings.remote_enabled)?"Remote access turned off.":"The monitor didn't accept it. Check the password and that your phone's clock is correct."},8000);
 });
 const SETVIEW=location.pathname.startsWith("/settings")||/(^#|&)settings/.test(location.hash);
