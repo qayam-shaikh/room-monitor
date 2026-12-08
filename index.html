@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf1f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1820" media="(prefers-color-scheme: dark)">
+<title>Room monitor</title>
+<style>
+:root{
+  --bg:#edf1f3;--surface:#f8fafb;--ink:#172630;--slate:#5c6b76;--rule:#d3dbe0;
+  --cold:#3f74c9;--cool:#3a9fb0;--comfortable:#2e9b63;--warm:#c98a12;--hot:#db6428;--too_hot:#c2303a;--off:#97a3ac;
+  --z:var(--off);
+  --num:"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,Ubuntu,"Helvetica Neue",system-ui,sans-serif;
+  --txt:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1820;--surface:#15222b;--ink:#e3ebf0;--slate:#8c9ba6;--rule:#25343e;
+  --cold:#6a9cf0;--cool:#55c0cf;--comfortable:#47c283;--warm:#e8b13c;--hot:#f2834a;--too_hot:#ef5a63;--off:#5d6a74;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 var(--txt);
+  background:var(--bg);background:color-mix(in srgb,var(--z) 5%,var(--bg));transition:background-color .8s}
+.wrap{max-width:1120px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 18px 28px}
+.top{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate);padding:4px 0 18px}
+.top b{color:var(--ink);font-weight:600;font-size:15px}
+.link{margin-left:auto;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--comfortable);box-shadow:0 0 0 3px color-mix(in srgb,var(--comfortable) 25%,transparent)}
+.lost .dot{background:var(--too_hot);box-shadow:0 0 0 3px color-mix(in srgb,var(--too_hot) 25%,transparent)}
+.layout{display:grid;gap:28px}
+@media (min-width:900px){.layout{grid-template-columns:1.15fr 1fr;gap:44px;align-items:start}}
+
+/* verdict */
+.verdict h1{margin:0;font:600 clamp(24px,5.4vw,34px)/1.15 var(--txt);letter-spacing:-.015em;text-wrap:balance}
+.verdict h1::before{content:"";display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--z);margin:0 .35em .12em 0;vertical-align:middle}
+.notes{list-style:none;margin:10px 0 0;padding:0;color:var(--slate)}
+.notes li{padding:2px 0 2px 14px;position:relative;max-width:62ch}
+.notes li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:2px;background:var(--slate)}
+
+/* temperature hero */
+.temp{margin-top:26px}
+.reading{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.big{font:250 clamp(92px,25vw,164px)/.86 var(--num);letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.big sup{font-size:.36em;font-weight:300;letter-spacing:0;vertical-align:top;position:relative;top:.12em;margin-left:.04em;color:var(--z)}
+.side{padding-top:clamp(6px,2vw,16px);display:grid;gap:3px}
+.zone{font:600 19px/1.2 var(--txt);color:var(--z)}
+.side span{color:var(--slate)}
+.scale{position:relative;margin:26px 0 0;padding-bottom:30px}
+.bands{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
+.bands i{display:block;height:100%;opacity:.85}
+.mark{position:absolute;top:-6px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 3px var(--bg);transition:left .9s cubic-bezier(.3,.7,.2,1)}
+.tick{position:absolute;top:14px;font-size:12px;color:var(--slate);transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tick::before{content:"";position:absolute;left:50%;top:-5px;width:1px;height:5px;background:var(--slate)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);margin-top:6px}
+.range{color:var(--slate);margin:2px 0 0}
+
+/* humidity */
+.hum{margin-top:30px;padding-top:22px;border-top:1px solid var(--rule)}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.mid{font:300 46px/1 var(--num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mid small{font-size:.45em;margin-left:2px;color:var(--slate)}
+.hz{font-weight:600}
+.hum .scale{margin-top:16px;padding-bottom:0}
+.hum .bands{height:6px}
+.hum .mark{top:-6px;height:18px}
+
+.label{font-size:14px;color:var(--slate);margin:0 0 4px}
+.off .reading{display:none}
+.off .mid{color:var(--off);font-size:22px;font-weight:500;letter-spacing:0;padding:6px 0}
+.off .mark{display:none}
+.fix{margin:0;max-width:40ch;font:500 clamp(20px,4.6vw,26px)/1.3 var(--txt);color:var(--slate)}
+
+/* right column */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:18px 18px 14px}
+.panel h2{font:600 16px/1.3 var(--txt);margin:0}
+.acts{list-style:none;margin:8px 0 0;padding:0}
+.acts li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.acts li:first-child{border-top:0}
+.acts b{display:block;font-weight:600}
+.acts span{color:var(--slate);font-size:14px}
+.ic{flex:none;width:22px;height:22px;margin-top:1px}
+.ic circle{fill:var(--off)}.ok .ic circle{fill:var(--comfortable)}.warn .ic circle{fill:var(--warm)}.bad .ic circle{fill:var(--too_hot)}
+.ic path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.trend{margin-top:14px}
+.tr{color:var(--slate);font-size:14px;text-align:right}
+#spark{display:block;width:100%;height:64px;margin-top:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:14px 14px 12px;min-height:118px;display:flex;flex-direction:column}
+.tile .v{font:300 34px/1.05 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.tile .v small{font-size:.5em;color:var(--slate);margin-left:3px}
+.tile .s{color:var(--slate);font-size:13px;margin-top:auto;padding-top:8px}
+.meter{height:4px;border-radius:2px;background:var(--rule);margin-top:10px;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+.ir .v{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.ir.hit{border-color:var(--warm);box-shadow:inset 0 0 0 1px var(--warm)}
+.ir.hit .v{color:var(--warm)}
+.tile.off .v{font-size:17px;font-weight:500;color:var(--off)}
+footer{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--slate);margin-top:18px}
+.setl{margin-left:14px;white-space:nowrap;color:var(--slate);text-decoration:none;border:1px solid var(--rule);border-radius:99px;padding:2px 10px}
+.setl:hover{color:var(--ink)}
+.out{margin-top:30px;padding-top:22px;border-top:1px solid var(--rule)}
+.cmp{font:500 clamp(19px,4.4vw,23px)/1.3 var(--txt);margin:2px 0 0;text-wrap:balance}
+.ow{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;color:var(--slate)}
+.ow b{display:block;font:300 30px/1.1 var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
+.tip{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--rule);max-width:56ch}
+.fix2{color:var(--slate);margin:0}
+a{color:inherit}
+.set{max-width:none}
+.sethead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 6px}
+.sethead h1{margin:0;font:600 clamp(26px,5vw,34px)/1.15 var(--txt);letter-spacing:-.015em}
+.setgrid{display:grid;gap:18px;margin-top:16px}
+.setgrid>section{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px}
+@media (min-width:760px){.setgrid{grid-template-columns:1fr 1fr}}
+.set h3{font:600 15px/1.3 var(--txt);margin:0 0 4px}
+.set h3.sp{margin-top:22px}
+.hint{color:var(--slate);font-size:13.5px;margin:0 0 10px}
+.inl{display:flex;gap:8px}
+input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:9px 11px;width:100%;min-width:0}
+button{font:600 14px/1 var(--txt);color:var(--bg);background:var(--ink);border:0;border-radius:10px;padding:11px 14px;cursor:pointer;white-space:nowrap}
+button.quiet{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+:is(button,input,summary,a):focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.cal{display:grid;gap:12px}.cal label{display:grid;gap:4px;font-weight:500}.cal .hint{margin:0;font-weight:400}
+.pick{list-style:none;padding:0;margin:8px 0 0}
+.pick button{width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--rule);margin-top:6px;font-weight:500;line-height:1.3}
+.msg{font-size:13.5px;margin:10px 0 0;min-height:1.3em}
+.remote .lanonly,body:not(.remote) .remonly{display:none!important}
+#remBtn.off{background:var(--too_hot);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="wrap">
+  <header class="top"><b>Room monitor</b><a class="setl" href="/settings" id="openSet">Settings</a><span class="link" id="link"><span class="dot"></span><span id="linkTxt">Connecting…</span></span></header>
+  <div class="layout">
+    <main>
+      <section class="verdict" aria-live="polite"><h1 id="verdict">Reading the room…</h1><ul class="notes" id="notes"></ul></section>
+
+      <section class="temp" id="temp">
+        <div class="reading">
+          <div class="big" id="tv">--<sup>°C</sup></div>
+          <div class="side"><div class="zone" id="tz">&nbsp;</div><span id="feels"></span></div>
+        </div>
+        <p class="fix" id="tfix" hidden>No reading from the temperature sensor. Check the DHT11 wire on D4 and its power.</p>
+        <div class="scale" id="tscale" aria-hidden="true">
+          <div class="bands" id="tbands"></div>
+          <div class="mark" id="tmark" style="left:-99%"></div>
+          <span class="tick" id="tlo" hidden></span><span class="tick" id="thi" hidden></span>
+        </div>
+        <p class="range" id="trange">Low and high since plug-in appear after a minute.</p>
+      </section>
+
+      <section class="hum" id="hum">
+        <p class="label">Humidity</p>
+        <div class="row"><div class="mid" id="hv">--<small>%</small></div><div class="hz" id="hz"></div></div>
+        <div class="scale" aria-hidden="true"><div class="bands" id="hbands"></div><div class="mark" id="hmark" style="left:-99%"></div></div>
+        <div class="ends"><span>Dry</span><span>Ideal 30–60%</span><span>Humid</span></div>
+      </section>
+
+      <section class="out" id="out">
+        <p class="label" id="oPlace">Outside</p>
+        <div id="oBody"><p class="fix2">Set your city in <a href="/settings">settings</a> to compare your room with the weather outside.</p></div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="panel now">
+        <h2>Right now</h2>
+        <ul class="acts" id="acts"><li class="na"><div><b>Waiting for temperature</b><span>Advice appears with the first DHT11 reading.</span></div></li></ul>
+      </section>
+      <section class="panel trend">
+        <div class="row"><h2>Since you plugged in</h2><span class="tr" id="trTxt"></span></div>
+        <canvas id="spark" aria-label="Temperature since plug-in"></canvas>
+        <div class="ends"><span id="spStart"></span><span>now</span></div>
+      </section>
+      <div class="tiles">
+        <section class="tile" id="dist"><h2 class="label">Distance</h2><div class="v" id="dv">--</div><div class="meter"><b id="dm"></b></div><div class="s" id="ds">Ultrasonic, up to 4 m</div></section>
+        <section class="tile ir" id="ir"><h2 class="label">Obstacle</h2><div class="v" id="iv">--</div><div class="s" id="is">IR, about 1–2 cm range</div></section>
+      </div>
+      <footer><span id="fip"></span><span id="fsig"></span><span id="fup"></span><span id="fupd"></span></footer>
+    </aside>
+  </div>
+
+  <section class="set" id="settings" hidden>
+    <div class="sethead"><h1>Settings</h1><a class="setl" href="/">Back to dashboard</a></div>
+    <div class="setgrid">
+      <section class="acc">
+        <h3>Access from anywhere</h3>
+        <p class="hint" id="remSt">Checking…</p>
+        <div class="lanonly"><p class="hint" id="remLinkTxt"></p><div class="inl" id="remLinkRow" hidden><input id="remLink" readonly><button type="button" id="remCopy" class="quiet">Copy link</button></div></div>
+        <label class="remonly cal" id="remPwRow" hidden>Remote password<span class="hint">Needed to turn remote access off from outside the home.</span><input id="remPw" type="password" autocomplete="current-password"></label>
+        <button id="remBtn" type="button" style="margin-top:10px">…</button>
+        <p class="msg" id="remMsg" role="status"></p>
+      </section>
+      <section class="remonly"><h3>Other settings</h3><p class="hint">City and calibration can only be changed on your home Wi-Fi, so nobody outside can change them.</p></section>
+      <section class="lanonly">
+        <h3>Your city</h3>
+        <p class="hint">Used only to fetch the outside weather from Open-Meteo. Saved on the monitor, so every phone and laptop sees it.</p>
+        <form id="cityF" class="inl"><input id="cityQ" type="search" placeholder="City name" autocomplete="off" required><button>Search</button></form>
+        <ul class="pick" id="cityR"></ul>
+        <p class="hint" id="cityNow"></p>
+      </section>
+      <section class="lanonly">
+        <h3>Temperature and humidity</h3>
+        <p class="hint">Optional. The DHT11 is accurate to about ±2 °C and ±5 %, which is enough to judge the room. Only use this if you have a thermometer or hygrometer you trust: put it next to the sensor for 15 minutes, then type what it shows.</p>
+        <form id="calTF" class="cal">
+          <label>Reference temperature<span class="hint" id="rawT"></span><input id="refT" type="number" step="0.1" inputmode="decimal" placeholder="°C"></label>
+          <label>Reference humidity<span class="hint" id="rawH"></span><input id="refH" type="number" step="1" inputmode="decimal" placeholder="%"></label>
+          <button>Save calibration</button>
+        </form>
+      </section>
+      <section class="lanonly">
+        <h3>Distance</h3>
+        <p class="hint">Point the ultrasonic sensor at a wall exactly 50 cm away (measure with a tape), then press the button.</p>
+        <p class="hint" id="rawD"></p>
+        <button id="calD" type="button">Calibrate at 50 cm</button>
+        <h3 class="sp">Obstacle sensor</h3>
+        <p class="hint">Calibrated with the blue screw on the board: with nothing in front, turn it until the second LED just goes off. That gives the longest detection range.</p>
+      </section>
+      <section class="lanonly">
+        <h3>Current offsets</h3>
+        <p class="hint" id="offs">Loading…</p>
+        <button id="calReset" type="button" class="quiet">Reset calibration</button>
+        <p class="msg" id="setMsg" role="status"></p>
+      </section>
+    </div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TZ=[["COLD",10,16,"Cold"],["COOL",16,20,"Cool"],["COMFORTABLE",20,26,"Comfortable"],["WARM",26,30,"Warm"],["HOT",30,35,"Hot"],["TOO_HOT",35,40,"Too hot"]];
+const HZ=[["DRY",0,30,"too_hot","Dry"],["GOOD",30,60,"comfortable","Ideal"],["HUMID",60,70,"warm","Humid"],["VERY_HUMID",70,100,"too_hot","Very humid"]];
+const VERDICT={GOOD:"Good for work and devices",CAUTION:"Usable, with care",NOT_RECOMMENDED:"Too harsh for devices right now",UNKNOWN:"Waiting for the temperature sensor"};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pct=(v,a,b)=>Math.max(0,Math.min(100,(v-a)/(b-a)*100));
+let hist={t:[],h:[],interval_s:30},last=0,lastT=null;
+
+function bands(el,list,lo,hi,colorIdx){el.innerHTML=list.map(z=>`<i style="flex:${z[2]-z[1]};background:var(--${(colorIdx?z[colorIdx]:z[0]).toLowerCase()})"></i>`).join("")}
+bands($("tbands"),TZ,10,40);bands($("hbands"),HZ,0,100,3);
+
+function zoneOf(t){return TZ.find(z=>t<z[2])||TZ[5]}
+function setZone(name){document.documentElement.style.setProperty("--z",name?`var(--${name.toLowerCase()})`:"var(--off)")}
+function dur(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} d ${h} h`:h?`${h} h ${m} min`:`${m} min`}
+function signal(r){return r>=-55?"strong":r>=-67?"good":r>=-75?"fair":"weak"}
+
+function render(s){
+  const t=s.temperature,h=s.humidity,ok=t.connected&&t.value!==null;
+  // verdict + notes
+  const v=ok?s.comfort.verdict:"UNKNOWN";
+  $("verdict").textContent=VERDICT[v]||v;
+  const w=s.comfort.warnings;
+  $("notes").innerHTML=ok?(w.length?w.map(x=>`<li>${x}</li>`).join(""):"<li>Temperature and humidity are both in the ideal range.</li>"):"<li>The verdict appears once the DHT11 sends its first reading.</li>";
+  // temperature
+  $("temp").classList.toggle("off",!ok);$("tfix").hidden=ok;
+  if(ok){
+    lastT=t.value;const z=zoneOf(t.value);setZone(z[0]);
+    $("tv").innerHTML=`${t.value.toFixed(1)}<sup>°C</sup>`;
+    $("tz").textContent=z[3];
+    $("feels").textContent=t.heat_index!==null&&Math.abs(t.heat_index-t.value)>=0.5?`Feels like ${t.heat_index.toFixed(1)}°`:"Feels the same";
+    $("tmark").style.left=pct(t.value,10,40)+"%";
+  }else{setZone(null);$("tv").innerHTML="--<sup>°C</sup>";$("tz").textContent="No reading";$("feels").textContent="";$("tmark").style.left="-99%"}
+  // humidity
+  const hok=h.connected&&h.value!==null;$("hum").classList.toggle("off",!hok);
+  if(hok){const hz=HZ.find(z=>h.value<z[2])||HZ[3];$("hv").innerHTML=`${Math.round(h.value)}<small>%</small>`;$("hz").textContent=hz[4];$("hz").style.color=`var(--${hz[3]})`;$("hmark").style.left=pct(h.value,0,100)+"%"}
+  else{$("hv").textContent="No reading";$("hz").textContent="";$("hmark").style.left="-99%"}
+  // distance
+  const d=s.distance,dok=d.connected&&d.cm!==null;$("dist").classList.toggle("off",!d.connected);
+  if(dok){$("dv").innerHTML=d.cm>=100?`${(d.cm/100).toFixed(2)}<small>m</small>`:`${Math.round(d.cm)}<small>cm</small>`;$("dm").style.width=pct(d.cm,0,400)+"%";$("ds").textContent="Ultrasonic, up to 4 m"}
+  else{$("dv").textContent=d.connected?"Out of range":"No echo";$("dm").style.width="0";$("ds").textContent=d.connected?"Nothing within 4 m, or the surface is soft or angled.":"Check Trig on D25, Echo on D26 and 5 V on VIN."}
+  // IR
+  const r=s.ir;$("ir").classList.toggle("hit",r.detected);
+  $("iv").textContent=r.detected?"Something close":"Nothing close";
+  $("is").textContent=r.connected||r.detected?`Signal ${r.analog} of 4095`:"If it never changes: check D0 on D27, A0 on D34, VCC on 3.3 V.";
+  // footer
+  $("fip").textContent=`${s.wifi.ip} on Wi-Fi`;
+  $("fsig").textContent=`Signal ${signal(s.wifi.rssi)} (${s.wifi.rssi} dBm)`;
+  $("fup").textContent=`Running for ${dur(s.uptime_s)}`;
+  acts(s);S=s;showRaw();showAccess();if(wx)renderOut();
+}
+
+function rangeText(){
+  const xs=series().map(p=>p[1]);if(lastT!==null)xs.push(lastT);
+  const lo=$("tlo"),hi=$("thi");
+  if(xs.length<6){lo.hidden=hi.hidden=true;$("trange").textContent="Low and high since plug-in appear after a minute.";return}
+  const a=Math.min(...xs),b=Math.max(...xs);
+  $("trange").textContent=`Since plug-in: low ${a.toFixed(1)}°, high ${b.toFixed(1)}°`;
+  const near=v=>lastT!==null&&Math.abs(v-lastT)<0.8;lo.hidden=b-a<1.2||near(a);hi.hidden=b-a<1.2||near(b);lo.textContent=`${a.toFixed(1)}°`;hi.textContent=`${b.toFixed(1)}°`;
+  lo.style.left=pct(a,10,40)+"%";hi.style.left=pct(b,10,40)+"%";
+}
+
+const ICON={ok:"M6.5 11.5l3 3 6-6.5",warn:"M11 6v6.5M11 16v.01",bad:"M7.5 7.5l7 7M14.5 7.5l-7 7"};
+const ACTS=[
+ ["Laptop work",(T,H)=>T<30?["ok","Fine for browsing, coding and calls."]:T<35?["warn","Fine, but keep the vents clear and off soft surfaces."]:["bad","Above most laptops' 35 °C rating. Take breaks."]],
+ ["Gaming or heavy loads",(T,H)=>T<26?["ok","No limits."]:T<30?["warn","Fans will run loud."]:["bad","Expect throttling. A cooling pad or fan helps."]],
+ ["Charging your phone",(T,H)=>T<30?["ok","Charge normally."]:T<35?["warn","Charges slower. Take the case off."]:["bad","Charge later or in a cooler room."]],
+ ["Handling bare electronics",(T,H)=>H<30?["warn","Dry air: touch metal first to discharge static."]:H<70?["ok","Safe."]:["bad","Condensation risk. Keep boards covered."]],
+ ["You",(T,H)=>T<18?["warn","Cold. Dress warm."]:T<26?["ok","Comfortable."]:T<30?["warn","Warm. A fan helps."]:["bad","Hot. Drink water and ventilate."]],
+];
+function acts(s){
+  const t=s.temperature,h=s.humidity;if(!(t.connected&&t.value!==null))return;
+  $("acts").innerHTML=ACTS.map(([n,f])=>{const[c,m]=f(t.value,h.value??50);return`<li class="${c}"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11"/><path d="${ICON[c]}"/></svg><div><b>${n}</b><span>${m}</span></div></li>`}).join("");
+}
+function series(){const iv=hist.interval_s||10;return hist.t.map((v,i)=>[(i-hist.t.length+1)*iv,v===null?null:v/10]).filter(p=>p[1]!==null)}
+function ago(sec){return sec<90?`${Math.round(sec)} s`:`${Math.round(sec/60)} min`}
+function draw(){
+  const cv=$("spark"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const pts=series();
+  if(pts.length<3){$("trTxt").textContent="Trend appears after about 30 s.";$("spStart").textContent="";rangeText();return}
+  const span=-pts[0][0]||1,ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);
+  if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}
+  const x=s=>W-(-s/span)*(W-4)-2,y=v=>4+(H-8)*(1-(v-lo)/(hi-lo));
+  g.lineWidth=2;g.lineJoin="round";g.strokeStyle=css("--ink");g.beginPath();pts.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[1])):g.moveTo(x(p[0]),y(p[1])));g.stroke();
+  const L=pts[pts.length-1];g.fillStyle=css("--ink");g.beginPath();g.arc(x(L[0]),y(L[1]),3.5,0,7);g.fill();
+  $("spStart").textContent=`${ago(span)} ago`;
+  const win=Math.min(600,span),ref=pts.find(p=>p[0]>=-win)||pts[0],dv=L[1]-ref[1];
+  $("trTxt").textContent=Math.abs(dv)<0.3?`Steady over ${ago(win)}`:`${dv>0?"Rising":"Falling"} ${Math.abs(dv).toFixed(1)}° in ${ago(win)}`;
+  rangeText();
+}
+
+// ---------- remote mode (GitHub Pages + MQTT relay; the ESP32 publishes, no laptop involved) ----------
+const REMOTE=location.protocol==="https:";
+const KEY=(location.hash.match(/k=([0-9a-f]{24})/)||[])[1]||"";
+const TOPIC="srm/"+KEY,RS={state:null,history:null,settings:null,online:null};let mq=null,rsAt=0;
+if(REMOTE)document.body.classList.add("remote");
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function startRemote(){
+  if(!KEY){$("linkTxt").textContent="This link is incomplete. Open the full link from your report.";document.body.classList.add("lost");return}
+  try{await loadScript("https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js")}catch(e){await loadScript("https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js")}
+  mq=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"srmweb-"+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
+  mq.on("connect",()=>mq.subscribe(TOPIC+"/#"));
+  mq.on("message",(tp,m)=>{const k=tp.slice(TOPIC.length+1),s=new TextDecoder().decode(m);
+    if(k==="online"){RS.online=s;return}
+    if(k in RS){try{RS[k]=JSON.parse(s);if(k==="state")rsAt=Date.now();if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}});
+}
+async function getRemote(u){
+  if(RS.online==="0")throw new Error("offline");
+  const k=u.includes("state")?"state":u.includes("history")?"history":"settings";
+  if(!RS[k])throw new Error("waiting");
+  if(k==="state"&&Date.now()-rsAt>45000)throw new Error("stale");
+  return RS[k];
+}
+async function getLan(u){const c=new AbortController(),k=setTimeout(()=>c.abort(),2500);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(k)}}
+const get=u=>REMOTE?getRemote(u):getLan(u);
+async function poll(){
+  try{const s=await get("/api/state");render(s);last=Date.now();document.body.classList.remove("lost");$("linkTxt").textContent=REMOTE?"Live from anywhere":"Live";rangeText()}
+  catch(e){document.body.classList.add("lost");$("linkTxt").textContent=!REMOTE?"Can't reach the monitor. Retrying…":RS.online==="0"?"Monitor is unplugged or remote access is off":"Connecting through the internet…"}
+  setTimeout(poll,2000);
+}
+async function pollHist(){try{hist=await get("/api/history");draw()}catch(e){}setTimeout(pollHist,10000)}
+setInterval(()=>{if(last){const s=Math.round((Date.now()-last)/1000);$("fupd").textContent=s<3?"Updated just now":`Updated ${s} s ago`}},1000);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(draw,150)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+// ---------- settings ----------
+let cfg=null,S=null;
+async function send(body){
+  if(REMOTE)throw new Error("Settings can only be changed on your home Wi-Fi.");
+  const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(body)});
+  const j=await r.json().catch(()=>({error:"No answer from the monitor"}));
+  if(!r.ok)throw new Error(j.error||"Not saved");cfg=j;showCfg();return j;
+}
+function say(m,bad){$("setMsg").textContent=m;$("setMsg").style.color=bad?"var(--too_hot)":"var(--comfortable)"}
+function sign(v,u){return(v>0?"+":"")+v.toFixed(1)+u}
+function showCfg(){
+  if(!cfg)return;
+  $("offs").textContent=`Temperature ${sign(cfg.temp_offset," °C")}, humidity ${sign(cfg.hum_offset," %")}, distance ${sign(cfg.dist_offset_cm," cm")}.`;
+  $("cityNow").textContent=cfg.place?`Current city: ${cfg.place}`:"No city set yet.";
+  weather(true);
+}
+function showRaw(){
+  if(!S)return;const t=S.temperature,h=S.humidity,d=S.distance;
+  $("rawT").textContent=t.raw!=null?` (sensor reads ${t.raw.toFixed(1)} °C)`:"";
+  $("rawH").textContent=h.raw!=null?` (sensor reads ${Math.round(h.raw)} %)`:"";
+  $("rawD").textContent=d.cm!=null&&cfg?`Now reading ${(d.cm-cfg.dist_offset_cm).toFixed(1)} cm before calibration.`:"No distance reading right now, so it can't be calibrated yet.";
+}
+async function loadCfg(){try{cfg=await get("/api/settings");showCfg()}catch(e){setTimeout(loadCfg,5000)}}
+$("calTF").addEventListener("submit",async e=>{e.preventDefault();
+  const b={},rt=parseFloat($("refT").value),rh=parseFloat($("refH").value);
+  if(!S||S.temperature.raw==null)return say("No sensor reading yet. Wait for the DHT11.",1);
+  if(!isNaN(rt))b.temp_offset=(rt-S.temperature.raw).toFixed(1);
+  if(!isNaN(rh))b.hum_offset=(rh-S.humidity.raw).toFixed(1);
+  if(!Object.keys(b).length)return say("Type at least one reference value.",1);
+  try{await send(b);say("Calibration saved.");$("refT").value=$("refH").value=""}catch(x){say(x.message,1)}});
+$("calD").addEventListener("click",async()=>{
+  if(!S||S.distance.cm==null||!cfg)return say("No distance reading right now.",1);
+  try{await send({dist_offset_cm:(50-(S.distance.cm-cfg.dist_offset_cm)).toFixed(1)});say("Distance calibrated.")}catch(x){say(x.message,1)}});
+$("calReset").addEventListener("click",async()=>{try{await send({temp_offset:0,hum_offset:0,dist_offset_cm:0});say("Calibration reset.")}catch(x){say(x.message,1)}});
+$("cityF").addEventListener("submit",async e=>{e.preventDefault();const q=$("cityQ").value.trim();if(!q)return;
+  $("cityR").innerHTML="<li class='hint'>Searching…</li>";
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=${encodeURIComponent(q)}`);const j=await r.json();
+    const res=j.results||[];if(!res.length){$("cityR").innerHTML="<li class='hint'>No place found. Check the spelling.</li>";return}
+    $("cityR").innerHTML="";res.forEach(c=>{const name=[c.name,c.admin1,c.country].filter(Boolean).join(", ");const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=name;
+      b.onclick=async()=>{try{await send({lat:c.latitude.toFixed(4),lon:c.longitude.toFixed(4),place:name.slice(0,48)});$("cityR").innerHTML="";$("cityQ").value="";say("City saved.")}catch(x){say(x.message,1)}};li.append(b);$("cityR").append(li)})}
+  catch(x){$("cityR").innerHTML="<li class='hint'>City search needs internet on this device.</li>"}});
+
+
+// ---------- weather ----------
+const WMO={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Rain showers",82:"Heavy showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"};
+let wx=null,wxAt=0,wxKey="";
+async function weather(force){
+  if(!cfg||cfg.lat==null){wx=null;renderOut();return}
+  const key=cfg.lat+","+cfg.lon;
+  if(!force&&wx&&key===wxKey&&Date.now()-wxAt<600000)return renderOut();
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
+    const j=await r.json();wx=j.current;wxAt=Date.now();wxKey=key}
+  catch(e){if(!wx){$("oBody").innerHTML='<p class="fix2">Outside weather needs internet on this device. Indoor readings still work.</p>';return}}
+  renderOut();
+}
+function renderOut(){
+  $("oPlace").textContent=cfg&&cfg.place?`Outside in ${cfg.place.split(",")[0]}`:"Outside";
+  if(!wx){if(cfg&&cfg.lat==null)$("oBody").innerHTML='<p class="fix2">Set your city in <a href="/settings">settings</a> to compare your room with the weather outside.</p>';
+    return}
+  const T=S&&S.temperature.value!=null?S.temperature.value:null,H=S&&S.humidity.value!=null?S.humidity.value:null;
+  const o=wx.temperature_2m,oh=wx.relative_humidity_2m,diff=T==null?null:T-o;
+  let cmp="Waiting for the room temperature to compare.",tip="";
+  if(diff!=null){
+    cmp=Math.abs(diff)<1?"Your room is about the same as outside.":`Your room is ${Math.abs(diff).toFixed(1)}° ${diff>0?"warmer":"cooler"} than outside.`;
+    if(diff>=2&&T>=24)tip=oh>=80?"Outside is cooler but very humid. A fan may be better than opening windows.":"Open a window: outside air will cool the room.";
+    else if(diff<=-2&&T>=24)tip="Keep windows and curtains closed: outside is hotter.";
+    else if(T<20&&o<T)tip="Keep windows closed to hold the warmth.";
+  }
+  const age=Math.round((Date.now()-wxAt)/60000);
+  $("oBody").innerHTML=`<p class="cmp">${cmp}</p>
+   <div class="ow"><span><b>${o.toFixed(1)}°</b>${WMO[wx.weather_code]||"Now"}</span><span><b>${Math.round(wx.apparent_temperature)}°</b>Feels like</span><span><b>${oh}%</b>Humidity</span><span><b>${Math.round(wx.wind_speed_10m)}</b>km/h wind</span></div>
+   ${tip?`<p class="tip">${tip}</p>`:""}<p class="hint" style="margin-top:10px">Weather from Open-Meteo, ${age<1?"just updated":age+" min ago"}.</p>`;
+}
+setInterval(()=>weather(false),600000);
+
+// ---------- access from anywhere ----------
+function showAccess(){
+  const a=S&&S.access;if(!a)return;const on=a.remote_enabled,b=$("remBtn");
+  const cloud={connected:"connected",connecting:"connecting…",off:"off",disabled:"not set up"}[a.cloud]||"";
+  $("remSt").textContent=on?`On. The monitor sends live readings to a secure relay so you can open it from anywhere${cloud?` (relay ${cloud})`:""}.`:"Off. Only phones and laptops on your home Wi-Fi can open the dashboard. Nothing leaves your home network.";
+  b.textContent=on?"Turn off remote access":"Turn on remote access";b.classList.toggle("off",on);
+  if(REMOTE){$("remPwRow").hidden=!on;b.hidden=!on}
+}
+async function lanLink(){try{const j=await getLan("/api/remote-link");if(j.url){$("remLinkRow").hidden=false;$("remLink").value=j.url;$("remLinkTxt").textContent="Your private link. Anyone with it can see the readings, but nobody can change anything without the password."}}catch(e){}}
+$("remCopy").addEventListener("click",()=>{$("remLink").select();navigator.clipboard?.writeText($("remLink").value);$("remMsg").textContent="Link copied."});
+async function hmacHex(key,msg){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return[...new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(msg)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("remBtn").addEventListener("click",async()=>{
+  const on=S&&S.access&&S.access.remote_enabled,m=$("remMsg");m.style.color="";
+  if(!REMOTE){try{await send({remote_enabled:on?0:1});m.textContent=on?"Remote access turned off.":"Remote access turned on.";setTimeout(poll,300)}catch(x){m.textContent=x.message}return}
+  if(!confirm("Turn off remote access? You can only turn it back on from your home Wi-Fi."))return;
+  const pw=$("remPw").value;if(!pw){m.textContent="Type the remote password first.";return}
+  const ts=Math.floor(Date.now()/1000),sig=await hmacHex(pw,"remote_off|"+ts);
+  mq.publish(TOPIC+"/cmd",JSON.stringify({cmd:"remote_off",ts,sig}));m.textContent="Sent. Waiting for the monitor…";
+  setTimeout(()=>{m.textContent=RS.online==="0"||(RS.settings&&!RS.settings.remote_enabled)?"Remote access turned off.":"The monitor didn't accept it. Check the password and that your phone's clock is correct."},8000);
+});
+const SETVIEW=location.pathname.startsWith("/settings")||/(^#|&)settings/.test(location.hash);
+if(REMOTE)document.querySelectorAll('a[href="/settings"]').forEach(a=>{a.href="#k="+KEY+"&settings";a.onclick=()=>setTimeout(()=>location.reload(),0)});
+if(REMOTE)document.querySelectorAll('a[href="/"]').forEach(a=>{a.href="#k="+KEY;a.onclick=()=>setTimeout(()=>location.reload(),0)});
+if(SETVIEW){$("settings").hidden=false;document.querySelector(".layout").hidden=true;$("openSet").hidden=true;document.title="Room monitor settings"}
+if(REMOTE)startRemote();else lanLink();
+poll();pollHist();draw();loadCfg();
+</script>
+</body></html>
