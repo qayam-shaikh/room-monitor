@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#edf1f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1820" media="(prefers-color-scheme: dark)">
 <title>Room monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232e9b63'/%3E%3Cpath d='M16 6v13' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='5' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://broker.hivemq.com:8884">
 <style>
 :root{
@@ -158,11 +159,51 @@ button.quiet{background:transparent;color:var(--ink);border:1px solid var(--rule
 .msg{font-size:13.5px;margin:10px 0 0;min-height:1.3em}
 .remote .lanonly,body:not(.remote) .remonly{display:none!important}
 #remBtn.off{background:var(--too_hot);color:#fff}
+/* analytics */
+.setl+.setl{margin-left:8px}
+.ant{margin-top:14px}
+.ant .qs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.ant .qs b{display:block;font:300 34px/1 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ant .qs span{color:var(--slate);font-size:13px}
+.ant p{margin:10px 0 0;color:var(--slate);font-size:13.5px}
+.ant .go{display:inline-block;margin:12px 0 0}
+.insights{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px;max-width:70ch}
+.insights li{font:500 clamp(17px,3.8vw,22px)/1.35 var(--txt);padding-left:14px;border-left:3px solid var(--z);text-wrap:pretty}
+.insights b{font-weight:700;font-variant-numeric:tabular-nums}
+.angrid{display:grid;gap:18px;margin-top:22px}
+@media (min-width:900px){.angrid{grid-template-columns:1fr 1fr}.angrid .wide{grid-column:1/-1}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px;min-width:0}
+.card h3{font:600 15px/1.3 var(--txt);margin:0 0 4px}
+.card .hint{margin:8px 0 0;min-height:1.4em}
+.an canvas{display:block;width:100%;height:clamp(200px,24vw,280px);margin-top:8px;touch-action:pan-y}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--slate);margin-top:2px}
+.lg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--z);vertical-align:middle;margin-right:6px;border-radius:2px}
+.lg i.o{border-top:2px dashed var(--cool)}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:150px;align-items:end;margin-top:14px}
+.hrs div{position:relative;height:100%;display:flex;align-items:flex-end}
+.hrs i{display:block;width:100%;border-radius:4px 4px 2px 2px;min-height:4px}
+.hrs div.x i{outline:2px solid var(--ink);outline-offset:1px}
+.hrs b{position:absolute;left:50%;transform:translateX(-50%);font:600 11.5px/1 var(--txt);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hax{display:grid;grid-template-columns:repeat(4,1fr);font-size:12px;color:var(--slate);margin-top:6px}
+.zrow{margin-top:14px}.zrow p{margin:0 0 5px;font-size:13.5px;color:var(--slate)}
+.zbar{display:flex;height:26px;border-radius:8px;overflow:hidden;gap:2px;background:var(--rule)}
+.zbar i{display:grid;place-items:center;font:700 11.5px/1 var(--txt);color:#fff;font-style:normal;min-width:0}
+.zleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--slate)}
+.zleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.recs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+@media (min-width:760px){.recs{grid-template-columns:repeat(4,1fr)}}
+.rec{border:1px solid var(--rule);border-radius:12px;padding:12px;min-width:0}
+.rec small{display:block;color:var(--slate);font-size:12.5px}
+.rec b{display:block;font:300 30px/1.15 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.rec span{color:var(--slate);font-size:12.5px;line-height:1.3;display:block}
+.meter{height:5px;border-radius:3px;background:var(--rule);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--cool)}
+.lost .layout{opacity:.6}
+#fnet{color:var(--warm);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
 <div class="wrap">
-  <header class="top"><b>Room monitor</b><a class="setl" href="/settings" id="openSet">Settings</a><span class="link" id="link"><span class="dot"></span><span id="linkTxt">Connecting…</span></span></header>
+  <header class="top"><b>Room monitor</b><a class="setl" href="/analytics" id="openAn">Analytics</a><a class="setl" href="/settings" id="openSet">Settings</a><span class="link" id="link"><span class="dot"></span><span id="linkTxt">Connecting…</span></span></header>
   <div class="layout">
     <main>
       <section class="verdict" aria-live="polite"><h1 id="verdict">Reading the room…</h1><ul class="notes" id="notes"></ul></section>
@@ -205,6 +246,7 @@ button.quiet{background:transparent;color:var(--ink);border:1px solid var(--rule
         <canvas id="spark" aria-label="Temperature since plug-in"></canvas>
         <div class="ends"><span id="spStart"></span><span>now</span></div>
       </section>
+      <section class="panel ant"><h2>Today</h2><div id="anTeaseBody"><p>Loading…</p></div><a class="setl go" href="/analytics">Analytics</a></section>
       <div class="tiles">
         <section class="tile dist" id="dist"><h2 class="label">Distance</h2>
           <svg class="viz sonar" viewBox="0 0 160 92" aria-hidden="true"><path class="fan" d="M80 86L14.2 48A76 76 0 0 1 145.8 48Z"/>
@@ -216,9 +258,29 @@ button.quiet{background:transparent;color:var(--ink);border:1px solid var(--rule
           <svg class="viz prox" viewBox="0 0 160 92" aria-hidden="true"><circle class="r3" cx="80" cy="46" r="40"/><circle class="r2" cx="80" cy="46" r="28"/><circle class="r1" cx="80" cy="46" r="16"/><circle class="core" cx="80" cy="46" r="6"/></svg>
           <div class="v" id="iv">--</div><div class="refl"><b id="irb"></b></div><div class="s" id="is">IR, about 1–3 cm range</div></section>
       </div>
-      <footer><span id="fip"></span><span id="fsig"></span><span id="fup"></span><span id="fupd"></span></footer>
+      <footer><span id="fip"></span><span id="fsig"></span><span id="fup"></span><span id="fupd"></span><span id="fnet" hidden>No internet. Saving readings on the monitor.</span></footer>
     </aside>
   </div>
+
+  <section class="set an" id="analytics" hidden>
+    <div class="sethead"><h1>Analytics</h1><a class="setl" href="/">Back to dashboard</a></div>
+    <section class="card" id="anEmpty" hidden><h3 id="anEmptyT"></h3><p class="hint" id="anEmptyP"></p></section>
+    <div id="anFull" hidden>
+      <ul class="insights" id="anIns"></ul>
+      <div class="angrid">
+        <section class="card wide"><h3>Last 24 hours</h3>
+          <div class="lg"><span><i></i>Room</span><span id="lgOut" hidden><i class="o"></i>Outside</span></div>
+          <canvas id="c24" aria-label="Room temperature over the last 24 hours"></canvas><p class="hint" id="c24cap"></p></section>
+        <section class="card wide"><h3>Daily range</h3>
+          <p class="hint" style="margin:0">Each bar runs from the day's low to its high; the white tick is the average.</p>
+          <canvas id="cDay" aria-label="Daily temperature range"></canvas><p class="hint" id="cDayCap"></p></section>
+        <section class="card"><h3>Hour of day</h3><p class="hint" style="margin:0">Average temperature in each hour, last 14 days.</p>
+          <div class="hrs" id="hrBars"></div><div class="hax"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div></section>
+        <section class="card"><h3>Time in each zone</h3><div id="zones"></div><div class="zleg" id="zleg"></div></section>
+        <section class="card wide"><h3>Records</h3><div class="recs" id="recs"></div></section>
+      </div>
+    </div>
+  </section>
 
   <section class="set" id="settings" hidden>
     <div class="sethead"><h1>Settings</h1><a class="setl" href="/">Back to dashboard</a></div>
@@ -316,7 +378,7 @@ function render(s){
   $("fip").textContent=`${s.wifi.ip} on Wi-Fi`;
   $("fsig").textContent=`Signal ${signal(s.wifi.rssi)} (${s.wifi.rssi} dBm)`;
   $("fup").textContent=`Running for ${dur(s.uptime_s)}`;
-  acts(s);S=s;showRaw();showAccess();if(wx)renderOut();
+  $("fnet").hidden=REMOTE||!(s.net&&s.net.state==="no_internet");acts(s);S=s;showRaw();showAccess();if(wx)renderOut();
 }
 
 function rangeText(){
@@ -375,7 +437,7 @@ function draw(){
 // ---------- remote mode (GitHub Pages + MQTT relay; the ESP32 publishes, no laptop involved) ----------
 const KEY=(location.hash.match(/k=([0-9a-f]{24})/)||[])[1]||"";
 const REMOTE=!!KEY||location.protocol==="https:";  // remote view = opened with the private #k= link
-const TOPIC="srm/"+KEY,RS={state:null,history:null,settings:null,online:null};let mq=null,rsAt=0;
+const TOPIC="srm/"+KEY,RS={state:null,history:null,settings:null,analytics:null,online:null};let mq=null,rsAt=0;
 if(REMOTE)document.body.classList.add("remote");
 // Minimal MQTT 3.1.1 client over secure WebSocket (QoS 0). Replaces a 370 KB library: no CDN download.
 function miniMqtt(url,id,on){
@@ -401,8 +463,8 @@ function startRemote(){
     up:()=>mq.subscribe(TOPIC+"/#"),down:()=>{},
     msg:(tp,m)=>{const k=tp.slice(TOPIC.length+1),s=new TextDecoder().decode(m);
       if(k==="online"){RS.online=s;if(s==="0")poll1();return}
-      if(k in RS){try{RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings})[k](JSON.parse(s));
-        if(k==="state"){rsAt=Date.now();live(RS.state)}if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}}});
+      if(k in RS){try{RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings,analytics:cleanAnalytics})[k](JSON.parse(s));
+        if(k==="state"){rsAt=RS.state.ts>1e9?Math.min(Date.now(),RS.state.ts*1000):Date.now();live(RS.state)}if(k==="analytics"){AN=RS.analytics;renderAn()}if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}}});
 }
 // Data from the relay is untrusted (anyone holding the link could publish to the topic):
 // rebuild every message with only the expected fields, numbers checked, strings escaped.
@@ -416,24 +478,34 @@ function cleanState(s){s=s||{};const t=s.temperature||{},h=s.humidity||{},d=s.di
    humidity:{connected:bool(h.connected),value:num(h.value),raw:num(h.raw),level:lv(h.level)},
    distance:{connected:bool(d.connected),cm:num(d.cm)},ir:{connected:bool(r.connected),detected:bool(r.detected),analog:num(r.analog)??0},
    comfort:{verdict:VD.has(c.verdict)?c.verdict:"UNKNOWN",warnings:(Array.isArray(c.warnings)?c.warnings:[]).slice(0,6).map(x=>esc(x).slice(0,200))},
+   ts:num(s.ts)??0,net:{state:["ok","no_internet","no_wifi"].includes((s.net||{}).state)?s.net.state:"ok"},
    access:{remote:true,remote_enabled:bool(a.remote_enabled),public_url:"",cloud:esc(a.cloud||"").slice(0,20)}}}
 function cleanSettings(s){s=s||{};return{temp_offset:num(s.temp_offset)??0,hum_offset:num(s.hum_offset)??0,dist_offset_cm:num(s.dist_offset_cm)??0,
   lat:num(s.lat),lon:num(s.lon),place:String(s.place||"").slice(0,48),remote_enabled:bool(s.remote_enabled),public_url:""}}
+function cleanAnalytics(a){a=a||{};const l=a.last24||{},z=a.zones||{},ns=(x,m)=>(Array.isArray(x)?x:[]).slice(0,m).map(num),pr=p=>Array.isArray(p)&&p.length>=2&&num(p[0])!==null&&num(p[1])!==null?[p[0],p[1]]:null;
+  return{time_ok:bool(a.time_ok),ready:bool(a.ready),log:esc(a.log||"").slice(0,20),now:num(a.now)??0,days_logged:num(a.days_logged)??0,first_day:num(a.first_day)??0,records:num(a.records)??0,
+   fs_used_kb:num(a.fs_used_kb)??0,fs_total_kb:num(a.fs_total_kb)??0,last24:{start:num(l.start)??0,step:num(l.step)||300,t:ns(l.t,300)},
+   daily:(Array.isArray(a.daily)?a.daily:[]).slice(-30).map(r=>ns(r,8)).filter(r=>r.length===8&&r.every(v=>v!==null)),
+   hourly:ns(a.hourly,24),zones:{d7:ns(z.d7,6).map(v=>v??0),all:ns(z.all,6).map(v=>v??0)},records_hi:pr(a.records_hi),records_lo:pr(a.records_lo)}}
 function cleanHistory(s){s=s||{};const a=x=>(Array.isArray(x)?x:[]).slice(-240).map(v=>num(v));return{interval_s:num(s.interval_s)||10,t:a(s.t),h:a(s.h)}}
 async function getRemote(u){
   if(RS.online==="0")throw new Error("offline");
-  const k=u.includes("state")?"state":u.includes("history")?"history":"settings";
+  const k=u.includes("analytics")?"analytics":u.includes("state")?"state":u.includes("history")?"history":"settings";
   if(!RS[k])throw new Error("waiting");
-  if(k==="state"&&Date.now()-rsAt>45000)throw new Error("stale");
+  if(k==="state"&&Date.now()-rsAt>30000)throw new Error("stale");
   return RS[k];
 }
 async function getLan(u){const c=new AbortController(),k=setTimeout(()=>c.abort(),2500);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(k)}}
 const get=u=>REMOTE?getRemote(u):getLan(u);
 function live(s){render(s);last=Date.now();document.body.classList.remove("lost");$("linkTxt").textContent=REMOTE?"Live from anywhere":"Live";rangeText()}
-async function poll1(){try{live(await get("/api/state"))}catch(e){document.body.classList.add("lost");$("linkTxt").textContent=!REMOTE?"Can't reach the monitor. Retrying…":RS.online==="0"?"Monitor is unplugged or remote access is off":"Connecting through the internet…"}}
+function lostMsg(){document.body.classList.add("lost");
+  if(!REMOTE){$("linkTxt").textContent="Can't reach the monitor. Retrying…";return}
+  const a=RS.state&&rsAt?Math.round((Date.now()-rsAt)/60000):null,when=a===null?"":a<1?" Last reading under a minute ago.":` Last reading ${a<90?a+" min":Math.round(a/60)+" h"} ago.`;
+  $("linkTxt").textContent=RS.online==="0"||(RS.state&&Date.now()-rsAt>30000)?"Monitor offline or home internet down."+when:"Connecting through the internet…"}
+async function poll1(){try{live(await get("/api/state"))}catch(e){lostMsg()}}
 async function poll(){
   try{live(await get("/api/state"))}
-  catch(e){document.body.classList.add("lost");$("linkTxt").textContent=!REMOTE?"Can't reach the monitor. Retrying…":RS.online==="0"?"Monitor is unplugged or remote access is off":"Connecting through the internet…"}
+  catch(e){lostMsg()}
   setTimeout(poll,2000);
 }
 async function pollHist(){try{hist=await get("/api/history");draw()}catch(e){}setTimeout(pollHist,10000)}
@@ -454,7 +526,7 @@ function showCfg(){
   if(!cfg)return;
   $("offs").textContent=`Temperature ${sign(cfg.temp_offset," °C")}, humidity ${sign(cfg.hum_offset," %")}, distance ${sign(cfg.dist_offset_cm," cm")}.`;
   $("cityNow").textContent=cfg.place?`Current city: ${cfg.place}`:"No city set yet.";
-  weather(true);
+  weather(true);if(ANVIEW)owxLoad();
 }
 function showRaw(){
   if(!S)return;const t=S.temperature,h=S.humidity,d=S.distance;
@@ -528,6 +600,146 @@ function wxIcon(c,day){
 
 setInterval(()=>weather(false),600000);
 
+// ---------- analytics (data is logged on the ESP32; this page only draws it) ----------
+const ANVIEW=location.pathname.startsWith("/analytics")||/(^#|&)analytics/.test(location.hash);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let AN=null,owx=null,owxAt=0,owxKey="";
+const ist=e=>new Date((e+19800)*1000);
+const t1=v=>(v/10).toFixed(1);
+function h12(m){const h=Math.floor(m/60),mi=m%60;return`${h%12||12}${mi?":"+String(mi).padStart(2,"0"):""} ${h<12?"am":"pm"}`}
+const ymdLbl=v=>`${v%100} ${MON[Math.floor(v/100)%100-1]||""}`;
+function tmpl(e){const d=ist(e);return`${d.getUTCDate()} ${MON[d.getUTCMonth()]}, ${h12(d.getUTCHours()*60+d.getUTCMinutes())}`}
+const ymdOf=e=>{const d=ist(e);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()};
+const dn=v=>Date.UTC(Math.floor(v/10000),Math.floor(v/100)%100-1,v%100)/864e5;
+const zcol=v=>css("--"+zoneOf(v/10)[0].toLowerCase());
+const zvar=v=>`var(--${zoneOf(v/10)[0].toLowerCase()})`;
+function cvs(id){const cv=$(id),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.font="11px "+css("--txt");return[g,W,H]}
+function empty(t,p){$("anEmpty").hidden=false;$("anFull").hidden=true;$("anEmptyT").textContent=t;$("anEmptyP").textContent=p}
+function today(){if(!AN||!AN.time_ok||!AN.now||!AN.daily.length)return null;const r=AN.daily[AN.daily.length-1];return r[0]===ymdOf(AN.now)?r:null}
+
+function teaser(){
+  const b=$("anTeaseBody");
+  if(!AN||!AN.time_ok||AN.records<1){b.innerHTML="<p>Collecting data. Analytics start after the first hour of logging.</p>";return}
+  const r=today();
+  b.innerHTML=r?`<div class="qs"><div><b>${t1(r[1])}°</b><span>Low at ${h12(r[7])}</span></div><div><b>${t1(r[3])}°</b><span>High at ${h12(r[6])}</span></div></div><p>${AN.days_logged} day${AN.days_logged===1?"":"s"} logged so far.</p>`
+    :`<p>${AN.days_logged} day${AN.days_logged===1?"":"s"} logged so far.</p>`;
+}
+
+function insights(){
+  const L=[],hr=AN.hourly,ok=hr.map((v,i)=>[v,i]).filter(p=>p[0]!==null);
+  if(ok.length>=12){const hot=ok.reduce((a,b)=>b[0]>a[0]?b:a),cold=ok.reduce((a,b)=>b[0]<a[0]?b:a);
+    if(hot[0]-cold[0]>=3)L.push(`Your room is hottest around <b>${h12(hot[1]*60)}</b> (<b>${t1(hot[0])}°</b> avg) and coolest around <b>${h12(cold[1]*60)}</b> (<b>${t1(cold[0])}°</b>).`)}
+  const r=today();
+  if(r)L.push(`Today: low <b>${t1(r[1])}°</b> at ${h12(r[7])}, high <b>${t1(r[3])}°</b> at ${h12(r[6])}.`);
+  const z=AN.zones.d7,tot=z.reduce((a,b)=>a+(b||0),0);
+  if(z.length===6&&tot>0){const nd=AN.daily.filter(d=>AN.now&&dn(ymdOf(AN.now))-dn(d[0])<7).length;
+    L.push(`Comfortable <b>${Math.round(z[2]/tot*100)}%</b> of the last ${nd>=7?"7 days":nd<=1?"day":"few days"}.`)}
+  if(AN.daily.length>=3){const m=AN.daily.reduce((a,b)=>b[3]>a[3]?b:a);L.push(`Hottest day so far: <b>${ymdLbl(m[0])}</b>, up to <b>${t1(m[3])}°</b>.`)}
+  $("anIns").innerHTML=L.map(x=>`<li>${x}</li>`).join("");
+}
+
+function owAt(e){if(!owx)return null;for(let i=1;i<owx.length;i++)if(owx[i][0]>=e&&owx[i-1][0]<=e){const a=owx[i-1],b=owx[i];return a[1]+(b[1]-a[1])*(e-a[0])/(b[0]-a[0])}return null}
+
+function draw24(hv){
+  if(!AN||!AN.time_ok||!$("anFull")||$("anFull").hidden)return;
+  const[g,W,H]=cvs("c24"),L=AN.last24,t=L.t,n=t.length;if(!n)return;
+  const st=L.start,sp=L.step,en=st+n*sp,P={l:34,r:10,t:10,b:22},x=e=>P.l+(e-st)/(en-st)*(W-P.l-P.r);
+  const room=t.map(v=>v===null?null:v/10),ow=(owx||[]).filter(p=>p[0]>=st-3600&&p[0]<=en+3600);
+  const all=room.filter(v=>v!==null).concat(ow.map(p=>p[1]));
+  if(!all.length){g.fillStyle=css("--slate");g.fillText("No readings in the last 24 hours",P.l,H/2);return}
+  let lo=Math.floor(Math.min(...all)-1),hi=Math.ceil(Math.max(...all)+1);if(hi-lo<4)hi=lo+4;
+  const y=v=>P.t+(H-P.t-P.b)*(1-(v-lo)/(hi-lo)),z=css("--z")||css("--ink"),step=hi-lo>14?5:hi-lo>7?2:1;
+  g.textAlign="right";g.fillStyle=css("--slate");g.strokeStyle=css("--rule");g.lineWidth=1;g.setLineDash([3,4]);
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(P.l,yy);g.lineTo(W-P.r,yy);g.stroke();g.fillText(v+"°",P.l-6,yy+4)}
+  g.setLineDash([]);g.textAlign="center";
+  for(let e=Math.ceil((st+19800)/21600)*21600-19800;e<=en;e+=21600){const m=((e+19800)%86400)/60;g.fillText(h12(m),Math.min(Math.max(x(e),P.l+14),W-P.r-14),H-6)}
+  const px=i=>x(st+i*sp+sp/2);
+  for(let i=0;i<n;){if(room[i]===null){i++;continue}let j=i;while(j+1<n&&room[j+1]!==null)j++;
+    if(j>i){g.beginPath();for(let k=i;k<=j;k++)k===i?g.moveTo(px(k),y(room[k])):g.lineTo(px(k),y(room[k]));
+      const gr=g.createLinearGradient(0,P.t,0,H-P.b);gr.addColorStop(0,z+"66");gr.addColorStop(1,z+"00");
+      g.save();g.lineTo(px(j),H-P.b);g.lineTo(px(i),H-P.b);g.closePath();g.fillStyle=gr;g.fill();g.restore();
+      g.beginPath();for(let k=i;k<=j;k++)k===i?g.moveTo(px(k),y(room[k])):g.lineTo(px(k),y(room[k]));g.lineWidth=2.5;g.lineJoin="round";g.strokeStyle=z;g.stroke()}
+    else{g.fillStyle=z;g.beginPath();g.arc(px(i),y(room[i]),2.5,0,7);g.fill()}
+    i=j+1}
+  if(ow.length>1){g.save();g.beginPath();g.rect(P.l,0,W-P.l-P.r,H);g.clip();g.beginPath();ow.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[1])):g.moveTo(x(p[0]),y(p[1])));
+    g.setLineDash([6,5]);g.lineWidth=2;g.strokeStyle=css("--cool");g.stroke();g.restore();const l=$("lgOut");l.hidden=false;l.innerHTML='<i class="o"></i>Outside'}
+  let cap="Hover or tap the chart for exact values.";
+  if(hv!=null&&hv>=0&&hv<n){const e=st+hv*sp,o=owAt(e+sp/2);g.strokeStyle=css("--slate");g.lineWidth=1;g.setLineDash([]);g.beginPath();g.moveTo(px(hv),P.t);g.lineTo(px(hv),H-P.b);g.stroke();
+    if(room[hv]!==null){g.fillStyle=z;g.beginPath();g.arc(px(hv),y(room[hv]),4.5,0,7);g.fill()}
+    cap=`${tmpl(e)}: room ${room[hv]===null?"no data":room[hv].toFixed(1)+"°"}${o===null?"":`, outside ${o.toFixed(1)}°`}`}
+  $("c24cap").textContent=cap;
+}
+
+function drawDay(hv){
+  if(!AN||!AN.time_ok||$("anFull").hidden)return;
+  const[g,W,H]=cvs("cDay"),D=AN.daily;if(!D.length)return;
+  const P={l:34,r:6,t:10,b:34},N=Math.max(D.length,10),sw=(W-P.l-P.r)/N,bw=Math.min(sw*.62,22);
+  let lo=Math.floor(Math.min(...D.map(r=>r[1]/10))-1),hi=Math.ceil(Math.max(...D.map(r=>r[3]/10))+1);if(hi-lo<4)hi=lo+4;
+  const y=v=>P.t+(H-P.t-P.b)*(1-(v-lo)/(hi-lo)),step=hi-lo>14?5:hi-lo>7?2:1;
+  g.textAlign="right";g.fillStyle=css("--slate");g.strokeStyle=css("--rule");g.lineWidth=1;g.setLineDash([3,4]);
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(P.l,yy);g.lineTo(W-P.r,yy);g.stroke();g.fillText(v+"°",P.l-6,yy+4)}
+  g.setLineDash([]);g.textAlign="center";
+  const every=sw>=26?1:sw>=13?2:3;let pm=-1;
+  D.forEach((r,i)=>{const cx=P.l+sw*(i+.5),c=zcol(r[2]),top=y(r[3]/10),bot=y(r[1]/10),h=Math.max(bot-top,5);
+    g.globalAlpha=hv===i||hv==null?1:.55;g.fillStyle=c;g.beginPath();g.roundRect(cx-bw/2,top,bw,h,Math.min(5,bw/2));g.fill();g.globalAlpha=1;
+    const ay=y(r[2]/10);g.fillStyle=css("--surface");g.fillRect(cx-bw/2,ay-1,bw,2.5);
+    const mo=Math.floor(r[0]/100)%100;
+    if(i%every===0||i===D.length-1&&every===1){g.fillStyle=css("--slate");g.fillText(r[0]%100,cx,H-20);if(mo!==pm)g.fillText(MON[mo-1],cx,H-6)}
+    pm=mo});
+  const r=hv!=null&&D[hv];
+  $("cDayCap").textContent=r?`${ymdLbl(r[0])}: low ${t1(r[1])}° at ${h12(r[7])}, high ${t1(r[3])}° at ${h12(r[6])}, average ${t1(r[2])}°, humidity ${r[4]}%`:"Hover or tap a bar for the day's details.";
+}
+function hook(id,f,count){
+  const cv=$(id),pos=e=>{const b=cv.getBoundingClientRect();return(e.clientX-b.left)/b.width};
+  cv.addEventListener("pointermove",e=>f(count(pos(e))));cv.addEventListener("pointerdown",e=>f(count(pos(e))));cv.addEventListener("pointerleave",()=>f(null));
+}
+hook("c24",draw24,p=>{if(!AN)return null;const n=AN.last24.t.length,w=$("c24").clientWidth;return Math.floor((p*w-34)/(w-44)*n)});
+hook("cDay",drawDay,p=>{if(!AN)return null;const N=Math.max(AN.daily.length,10),w=$("cDay").clientWidth,i=Math.floor((p*w-34)/((w-40)/N));return i>=0&&i<AN.daily.length?i:null});
+
+function hourly(){
+  const hr=AN.hourly,v=hr.filter(x=>x!==null);if(!v.length){$("hrBars").innerHTML="";return}
+  const mx=Math.max(...v),mn=Math.min(...v),lo=mn-2,hi=mx+.001;
+  $("hrBars").innerHTML=hr.map((x,i)=>x===null?"<div></div>":`<div class="${x===mx||x===mn?"x":""}"><i style="height:${Math.round(14+86*(x-lo)/(hi-lo))}%;background:${zvar(x)}"></i>${x===mx&&mx!==mn?`<b style="bottom:${Math.round(14+86*(x-lo)/(hi-lo))+2}%">${t1(x)}°</b>`:x===mn&&mx!==mn?`<b style="bottom:${Math.round(14+86*(x-lo)/(hi-lo))+2}%">${t1(x)}°</b>`:""}</div>`).join("");
+}
+function zones(){
+  const rows=[["Last 7 days",AN.zones.d7],["All time",AN.zones.all]];
+  $("zones").innerHTML=rows.map(([n,z])=>{const tot=z.reduce((a,b)=>a+(b||0),0);
+    return`<div class="zrow"><p>${n}${tot?` · ${dur(tot*60)} logged`:""}</p><div class="zbar">${tot?z.map((m,i)=>m>0?`<i style="flex:${m};background:var(--${TZ[i][0].toLowerCase()})">${m/tot>=.1?Math.round(m/tot*100)+"%":""}</i>`:"").join(""):""}</div></div>`}).join("");
+  const used=TZ.filter((_,i)=>(AN.zones.all[i]||0)>0);
+  $("zleg").innerHTML=used.map(z=>`<span><i style="background:var(--${z[0].toLowerCase()})"></i>${z[3]} ${z[1]<=10?"<18":z[2]>=40?"36+":z[1]+"–"+z[2]}°</span>`).join("");
+}
+function records(){
+  const hi=AN.records_hi,lo=AN.records_lo,pc=AN.fs_total_kb?Math.min(100,Math.round(AN.fs_used_kb/AN.fs_total_kb*100)):0,fd=AN.first_day;
+  $("recs").innerHTML=`<div class="rec"><small>All-time high</small><b style="color:${hi?zvar(hi[0]):""}">${hi?t1(hi[0])+"°":"--"}</b><span>${hi?tmpl(hi[1]):""}</span></div>
+   <div class="rec"><small>All-time low</small><b style="color:${lo?zvar(lo[0]):""}">${lo?t1(lo[0])+"°":"--"}</b><span>${lo?tmpl(lo[1]):""}</span></div>
+   <div class="rec"><small>Days logged</small><b>${AN.days_logged}</b><span>${fd?"since "+ymdLbl(fd)+" "+Math.floor(fd/10000):""} · ${AN.records} readings</span></div>
+   <div class="rec"><small>Storage used</small><b>${pc}%</b><span>${AN.fs_used_kb} of ${AN.fs_total_kb} KB on the monitor</span><div class="meter"><i style="width:${pc}%"></i></div></div>`;
+}
+function renderAn(){
+  teaser();
+  if(!ANVIEW)return;
+  if(!AN)return empty("Loading…","Waiting for the monitor.");
+  if(AN.log==="fs_error")return empty("Storage problem","The monitor could not open its log storage, so it is not recording. Restart it; if this stays, tell the owner.");
+  if(!AN.time_ok)return empty("Clock not set yet","The monitor gets the time from the internet a few seconds after it joins Wi-Fi, and only starts logging once it knows the time.");
+  if(AN.records<12)return empty("Collecting…",`First analytics after an hour. Leave the monitor plugged in. ${AN.records} of 12 five-minute readings so far.`);
+  $("anEmpty").hidden=true;$("anFull").hidden=false;
+  insights();hourly();zones();records();draw24();drawDay();owxLoad();
+}
+async function owxLoad(){
+  if(!cfg||cfg.lat==null||cfg.lon==null)return;
+  const key=cfg.lat+","+cfg.lon;if(owx&&key===owxKey&&Date.now()-owxAt<600000)return;
+  owxAt=Date.now();owxKey=key;   // also throttles retries after a failure
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000),r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(+cfg.lat)}&longitude=${encodeURIComponent(+cfg.lon)}&hourly=temperature_2m&past_days=2&forecast_days=1&timezone=Asia%2FKolkata`,{signal:ac.signal});clearTimeout(to);
+    const j=await r.json(),T=j.hourly.time,V=j.hourly.temperature_2m;
+    owx=T.map((s,i)=>[Date.parse(s+":00+05:30")/1000,V[i]]).filter(p=>Number.isFinite(p[0])&&typeof p[1]==="number");draw24()}
+  catch(e){const l=$("lgOut");l.hidden=false;l.textContent="Outside temperature needs internet"}
+}
+async function anLoad(){if(!REMOTE){try{AN=cleanAnalytics(await getLan("/api/analytics"))}catch(e){}}renderAn()}
+setInterval(()=>{if(!REMOTE)anLoad()},ANVIEW?30000:60000);
+addEventListener("resize",()=>{clearTimeout(rz2);rz2=setTimeout(()=>{draw24();drawDay()},150)});let rz2;
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{draw24();drawDay()});
+
 // ---------- access from anywhere ----------
 function showAccess(){
   const a=S&&S.access;if(!a)return;const on=a.remote_enabled,b=$("remBtn");
@@ -560,8 +772,10 @@ $("remBtn").addEventListener("click",async()=>{
 const SETVIEW=location.pathname.startsWith("/settings")||/(^#|&)settings/.test(location.hash);
 if(REMOTE)document.querySelectorAll('a[href="/settings"]').forEach(a=>{a.href="#k="+KEY+"&settings";a.onclick=()=>setTimeout(()=>location.reload(),0)});
 if(REMOTE)document.querySelectorAll('a[href="/"]').forEach(a=>{a.href="#k="+KEY;a.onclick=()=>setTimeout(()=>location.reload(),0)});
-if(SETVIEW){$("settings").hidden=false;document.querySelector(".layout").hidden=true;$("openSet").hidden=true;document.title="Room monitor settings"}
+if(REMOTE)document.querySelectorAll('a[href="/analytics"]').forEach(a=>{a.href="#k="+KEY+"&analytics";a.onclick=()=>setTimeout(()=>location.reload(),0)});
+if(SETVIEW){$("settings").hidden=false;document.querySelector(".layout").hidden=true;$("openSet").hidden=true;$("openAn").hidden=true;document.title="Room monitor settings"}
+if(ANVIEW){$("analytics").hidden=false;document.querySelector(".layout").hidden=true;$("openSet").hidden=true;$("openAn").hidden=true;document.title="Room monitor analytics"}
 if(REMOTE)startRemote();else lanLink();
-poll();pollHist();draw();loadCfg();
+poll();pollHist();draw();loadCfg();anLoad();
 </script>
 </body></html>
