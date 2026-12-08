@@ -75,36 +75,67 @@ body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 var(--txt);
 /* right column */
 .panel{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:18px 18px 14px}
 .panel h2{font:600 16px/1.3 var(--txt);margin:0}
-.acts{list-style:none;margin:8px 0 0;padding:0}
-.acts li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
-.acts li:first-child{border-top:0}
-.acts b{display:block;font-weight:600}
-.acts span{color:var(--slate);font-size:14px}
-.ic{flex:none;width:22px;height:22px;margin-top:1px}
+.acts{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.act{--c:var(--off);position:relative;border-radius:14px;padding:12px 12px 12px;background:color-mix(in srgb,var(--c) 11%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,var(--rule))}
+.act.ok{--c:var(--comfortable)}.act.warn{--c:var(--warm)}.act.bad{--c:var(--too_hot)}
+.act .dev{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--c);color:#fff}
+.act .dev svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act .st{position:absolute;top:12px;right:12px;font:700 12px/1 var(--txt);color:var(--c);padding:5px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.act b{display:block;font-weight:600;margin-top:10px;line-height:1.25}
+.act span.m{display:block;color:var(--slate);font-size:13.5px;line-height:1.35;margin-top:3px}
+.acts .na{grid-column:1/-1;color:var(--slate)}
+.act:nth-child(5):last-child{grid-column:1/-1}
 .ic circle{fill:var(--off)}.ok .ic circle{fill:var(--comfortable)}.warn .ic circle{fill:var(--warm)}.bad .ic circle{fill:var(--too_hot)}
 .ic path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .trend{margin-top:14px}
-.tr{color:var(--slate);font-size:14px;text-align:right}
-#spark{display:block;width:100%;height:64px;margin-top:10px}
+.trhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}
+.trbig{display:flex;align-items:center;gap:8px;font:300 34px/1 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.trbig svg{width:26px;height:26px;fill:none;stroke:var(--z);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tr{color:var(--slate);font-size:13.5px;text-align:right}
+#spark{display:block;width:100%;height:120px;margin-top:12px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.tile{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:14px 14px 12px;min-height:118px;display:flex;flex-direction:column}
-.tile .v{font:300 34px/1.05 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px;display:flex;flex-direction:column;min-height:196px}
+.tile .v{font:300 32px/1.05 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tile .v small{font-size:.5em;color:var(--slate);margin-left:3px}
-.tile .s{color:var(--slate);font-size:13px;margin-top:auto;padding-top:8px}
-.meter{height:4px;border-radius:2px;background:var(--rule);margin-top:10px;overflow:hidden}
-.meter b{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
-.ir .v{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
-.ir.hit{border-color:var(--warm);box-shadow:inset 0 0 0 1px var(--warm)}
+.tile .s{color:var(--slate);font-size:12.5px;margin-top:auto;padding-top:6px;line-height:1.35}
+.viz{display:block;width:100%;max-width:200px;height:auto;margin:6px auto 4px}
+.sonar .fan{fill:color-mix(in srgb,var(--cool) 9%,transparent);stroke:none}
+.sonar .ring{fill:none;stroke:var(--rule);stroke-width:1}
+.sonar .blip{fill:none;stroke:var(--cool);stroke-width:5;stroke-linecap:round;transition:all .35s}
+.sonar .src{fill:var(--ink)}
+.sonar text{font:10px var(--txt);fill:var(--slate)}
+.prox circle{fill:none;stroke:var(--rule);stroke-width:2;transition:stroke .3s}
+.prox .core{fill:var(--off);stroke:none;transition:fill .3s}
+.ir .v{font-size:21px;font-weight:500;letter-spacing:-.01em;line-height:1.2;text-align:center}
+.ir.hit{border-color:var(--warm);background:color-mix(in srgb,var(--warm) 9%,var(--surface))}
 .ir.hit .v{color:var(--warm)}
+.ir.hit .prox circle{stroke:var(--warm)}.ir.hit .prox .core{fill:var(--warm)}
+.ir.hit .prox .r1{animation:ping 1.4s ease-out infinite}
+@keyframes ping{from{opacity:1}to{opacity:.15}}
+.refl{height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:8px}.refl b{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+.dist .v{text-align:center}
 .tile.off .v{font-size:17px;font-weight:500;color:var(--off)}
 footer{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--slate);margin-top:18px}
 .setl{margin-left:14px;white-space:nowrap;color:var(--slate);text-decoration:none;border:1px solid var(--rule);border-radius:99px;padding:2px 10px}
 .setl:hover{color:var(--ink)}
 .out{margin-top:30px;padding-top:22px;border-top:1px solid var(--rule)}
-.cmp{font:500 clamp(19px,4.4vw,23px)/1.3 var(--txt);margin:2px 0 0;text-wrap:balance}
-.ow{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;color:var(--slate)}
-.ow b{display:block;font:300 30px/1.1 var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
-.tip{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--rule);max-width:56ch}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-top:6px}
+.vs .side .lbl{display:flex;align-items:center;gap:6px;color:var(--slate);font-size:13.5px}
+.vs .side .lbl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vs .side b{display:block;font:250 clamp(44px,11vw,60px)/1 var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:4px}
+.vs .in b{color:var(--z)}.vs .outd{text-align:right}.vs .outd .lbl{justify-content:flex-end}.vs .outd b{color:var(--cool)}
+.chip{font:700 15px/1 var(--num);padding:8px 11px;border-radius:99px;background:var(--ink);color:var(--bg);margin-bottom:10px;white-space:nowrap}
+.duel{position:relative;height:8px;border-radius:4px;background:var(--rule);margin:16px 0 8px}
+.duel .seg{position:absolute;top:0;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cool),var(--z))}
+.duel .dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--bg);transition:left .8s}
+.cmp{margin:10px 0 0;color:var(--slate)}
+.tip{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:14px;max-width:560px;--c:var(--comfortable);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 35%,var(--rule))}
+.tip.stop{--c:var(--hot)}.tip.mid{--c:var(--warm)}
+.tip svg{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:var(--c);color:#fff;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tip b{display:block}.tip span{color:var(--slate);font-size:14px}
+.ow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ow span{font-size:13.5px;color:var(--slate);padding:6px 11px;border-radius:99px;border:1px solid var(--rule)}
+.ow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .fix2{color:var(--slate);margin:0}
 a{color:inherit}
 .set{max-width:none}
@@ -166,16 +197,24 @@ button.quiet{background:transparent;color:var(--ink);border:1px solid var(--rule
     <aside>
       <section class="panel now">
         <h2>Right now</h2>
-        <ul class="acts" id="acts"><li class="na"><div><b>Waiting for temperature</b><span>Advice appears with the first DHT11 reading.</span></div></li></ul>
+        <ul class="acts" id="acts"><li class="na">Advice appears with the first temperature reading.</li></ul>
       </section>
       <section class="panel trend">
-        <div class="row"><h2>Since you plugged in</h2><span class="tr" id="trTxt"></span></div>
+        <h2>Since you plugged in</h2>
+        <div class="trhead"><div class="trbig" id="trBig">--</div><span class="tr" id="trTxt"></span></div>
         <canvas id="spark" aria-label="Temperature since plug-in"></canvas>
         <div class="ends"><span id="spStart"></span><span>now</span></div>
       </section>
       <div class="tiles">
-        <section class="tile" id="dist"><h2 class="label">Distance</h2><div class="v" id="dv">--</div><div class="meter"><b id="dm"></b></div><div class="s" id="ds">Ultrasonic, up to 4 m</div></section>
-        <section class="tile ir" id="ir"><h2 class="label">Obstacle</h2><div class="v" id="iv">--</div><div class="s" id="is">IR, about 1–2 cm range</div></section>
+        <section class="tile dist" id="dist"><h2 class="label">Distance</h2>
+          <svg class="viz sonar" viewBox="0 0 160 92" aria-hidden="true"><path class="fan" d="M80 86L14.2 48A76 76 0 0 1 145.8 48Z"/>
+            <path class="ring" d="M63.5 76.5A19 19 0 0 1 96.5 76.5M47.1 67A38 38 0 0 1 112.9 67M30.6 57.5A57 57 0 0 1 129.4 57.5M14.2 48A76 76 0 0 1 145.8 48"/>
+            <text x="115" y="62">1 m</text><text x="140" y="40">2 m</text>
+            <path class="blip" id="blip" d=""/><circle class="src" cx="80" cy="86" r="4"/></svg>
+          <div class="v" id="dv">--</div><div class="s" id="ds">Ultrasonic, up to 4 m</div></section>
+        <section class="tile ir" id="ir"><h2 class="label">Obstacle</h2>
+          <svg class="viz prox" viewBox="0 0 160 92" aria-hidden="true"><circle class="r3" cx="80" cy="46" r="40"/><circle class="r2" cx="80" cy="46" r="28"/><circle class="r1" cx="80" cy="46" r="16"/><circle class="core" cx="80" cy="46" r="6"/></svg>
+          <div class="v" id="iv">--</div><div class="refl"><b id="irb"></b></div><div class="s" id="is">IR, about 1–3 cm range</div></section>
       </div>
       <footer><span id="fip"></span><span id="fsig"></span><span id="fup"></span><span id="fupd"></span></footer>
     </aside>
@@ -265,12 +304,13 @@ function render(s){
   else{$("hv").textContent="No reading";$("hz").textContent="";$("hmark").style.left="-99%"}
   // distance
   const d=s.distance,dok=d.connected&&d.cm!==null;$("dist").classList.toggle("off",!d.connected);
-  if(dok){$("dv").innerHTML=d.cm>=100?`${(d.cm/100).toFixed(2)}<small>m</small>`:`${Math.round(d.cm)}<small>cm</small>`;$("dm").style.width=pct(d.cm,0,400)+"%";$("ds").textContent="Ultrasonic, up to 4 m"}
-  else{$("dv").textContent=d.connected?"Out of range":"No echo";$("dm").style.width="0";$("ds").textContent=d.connected?"Nothing within 4 m, or the surface is soft or angled.":"Check Trig on D25, Echo on D26 and 5 V on VIN."}
+  if(dok){$("dv").innerHTML=d.cm>=100?`${(d.cm/100).toFixed(2)}<small>m</small>`:`${Math.round(d.cm)}<small>cm</small>`;$("blip").setAttribute("d",blip(d.cm));$("ds").textContent=d.cm>200?"Beyond 2 m (sensor reaches 4 m)":"Ultrasonic, up to 4 m"}
+  else{$("dv").textContent=d.connected?"Out of range":"No echo";$("blip").setAttribute("d","");$("ds").textContent=d.connected?"Nothing within 4 m, or the surface is soft or angled.":"Check Trig on D25, Echo on D26 and power on 3V3."}
   // IR
   const r=s.ir;$("ir").classList.toggle("hit",r.detected);
   $("iv").textContent=r.detected?"Something close":"Nothing close";
-  $("is").textContent=r.connected||r.detected?`Signal ${r.analog} of 4095`:"If it never changes: check D0 on D27, A0 on D34, VCC on 3.3 V.";
+  const refl=Math.round(pct(4095-r.analog,0,4095));$("irb").style.width=refl+"%";
+  $("is").textContent=r.connected||r.detected?`Reflection ${refl}% · works at 1–3 cm`:"If it never changes: check D0 on D27, A0 on D34, VCC on 3.3 V.";
   // footer
   $("fip").textContent=`${s.wifi.ip} on Wi-Fi`;
   $("fsig").textContent=`Signal ${signal(s.wifi.rssi)} (${s.wifi.rssi} dBm)`;
@@ -288,7 +328,10 @@ function rangeText(){
   lo.style.left=pct(a,10,40)+"%";hi.style.left=pct(b,10,40)+"%";
 }
 
-const ICON={ok:"M6.5 11.5l3 3 6-6.5",warn:"M11 6v6.5M11 16v.01",bad:"M7.5 7.5l7 7M14.5 7.5l-7 7"};
+const DEV=["M4 5h16v11H4zM2 19h20","M7 9h10a4 4 0 0 1 0 8c-1.3 0-2.3-.8-2.8-2H9.8c-.5 1.2-1.5 2-2.8 2a4 4 0 0 1 0-8zM8 11.5v3M6.5 13h3M15.5 12.5h.01M17.5 14h.01",
+ "M8 2h8a1.5 1.5 0 0 1 1.5 1.5v17A1.5 1.5 0 0 1 16 22H8a1.5 1.5 0 0 1-1.5-1.5v-17A1.5 1.5 0 0 1 8 2zM12.8 7l-2.3 4.5h3L11.2 16",
+ "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4","M12 4a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 4zM5 20.5c1-4 4-6.2 7-6.2s6 2.2 7 6.2"];
+const STW={ok:"Fine",warn:"Careful",bad:"Avoid"};
 const ACTS=[
  ["Laptop work",(T,H)=>T<30?["ok","Fine for browsing, coding and calls."]:T<35?["warn","Fine, but keep the vents clear and off soft surfaces."]:["bad","Above most laptops' 35 °C rating. Take breaks."]],
  ["Gaming or heavy loads",(T,H)=>T<26?["ok","No limits."]:T<30?["warn","Fans will run loud."]:["bad","Expect throttling. A cooling pad or fan helps."]],
@@ -298,23 +341,33 @@ const ACTS=[
 ];
 function acts(s){
   const t=s.temperature,h=s.humidity;if(!(t.connected&&t.value!==null))return;
-  $("acts").innerHTML=ACTS.map(([n,f])=>{const[c,m]=f(t.value,h.value??50);return`<li class="${c}"><svg class="ic" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11"/><path d="${ICON[c]}"/></svg><div><b>${n}</b><span>${m}</span></div></li>`}).join("");
+  $("acts").innerHTML=ACTS.map(([n,f],i)=>{const[c,m]=f(t.value,h.value??50);return`<li class="act ${c}"><span class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DEV[i]}"/></svg></span><span class="st">${STW[c]}</span><b>${n}</b><span class="m">${m}</span></li>`}).join("");
 }
 function series(){const iv=hist.interval_s||10;return hist.t.map((v,i)=>[(i-hist.t.length+1)*iv,v===null?null:v/10]).filter(p=>p[1]!==null)}
 function ago(sec){return sec<90?`${Math.round(sec)} s`:`${Math.round(sec/60)} min`}
+// Sonar arc at the measured distance (0–2 m mapped onto the fan, ±57°).
+function blip(cm){const r=Math.min(76,Math.max(8,cm/200*76));
+  return`M${(80-r*Math.sin(1)).toFixed(1)} ${(86-r*Math.cos(1)).toFixed(1)}A${r} ${r} 0 0 1 ${(80+r*Math.sin(1)).toFixed(1)} ${(86-r*Math.cos(1)).toFixed(1)}`}
 function draw(){
   const cv=$("spark"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
   cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,W,H);
-  const pts=series();
-  if(pts.length<3){$("trTxt").textContent="Trend appears after about 30 s.";$("spStart").textContent="";rangeText();return}
-  const span=-pts[0][0]||1,ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);
+  const pts=series(),ARW={up:"M7 17L17 7M9 7h8v8",down:"M7 7l10 10M17 9v8H9",flat:"M4 12h16M14 6l6 6-6 6"};
+  if(pts.length<3){$("trBig").textContent="--";$("trTxt").textContent="Trend appears after about 30 s.";$("spStart").textContent="";rangeText();return}
+  const span=-pts[0][0]||1,ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);const rlo=lo,rhi=hi;
   if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}
-  const x=s=>W-(-s/span)*(W-4)-2,y=v=>4+(H-8)*(1-(v-lo)/(hi-lo));
-  g.lineWidth=2;g.lineJoin="round";g.strokeStyle=css("--ink");g.beginPath();pts.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[1])):g.moveTo(x(p[0]),y(p[1])));g.stroke();
-  const L=pts[pts.length-1];g.fillStyle=css("--ink");g.beginPath();g.arc(x(L[0]),y(L[1]),3.5,0,7);g.fill();
+  const T=16,B=18,x=s=>W-(-s/span)*(W-8)-4,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),z=css("--z")||css("--ink");
+  g.strokeStyle=css("--rule");g.lineWidth=1;g.setLineDash([3,4]);[rlo,rhi].forEach(v=>{g.beginPath();g.moveTo(0,Math.round(y(v))+.5);g.lineTo(W,Math.round(y(v))+.5);g.stroke()});g.setLineDash([]);
+  const grad=g.createLinearGradient(0,T,0,H);grad.addColorStop(0,z+"66");grad.addColorStop(1,z+"00");
+  g.beginPath();pts.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[1])):g.moveTo(x(p[0]),y(p[1])));
+  g.lineTo(x(pts[pts.length-1][0]),H);g.lineTo(x(pts[0][0]),H);g.closePath();g.fillStyle=grad;g.fill();
+  g.beginPath();pts.forEach((p,i)=>i?g.lineTo(x(p[0]),y(p[1])):g.moveTo(x(p[0]),y(p[1])));g.lineWidth=2.5;g.lineJoin="round";g.strokeStyle=z;g.stroke();
+  const L=pts[pts.length-1];g.fillStyle=z;g.globalAlpha=.25;g.beginPath();g.arc(x(L[0]),y(L[1]),9,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x(L[0]),y(L[1]),4.5,0,7);g.fill();
+  g.font="11px "+css("--txt");g.fillStyle=css("--slate");g.textAlign="left";
+  if(rhi-rlo>=0.2){g.fillText(`high ${rhi.toFixed(1)}°`,4,y(rhi)-4);g.fillText(`low ${rlo.toFixed(1)}°`,4,y(rlo)+13)}else g.fillText(`${rlo.toFixed(1)}°`,4,y(rlo)-4);
   $("spStart").textContent=`${ago(span)} ago`;
-  const win=Math.min(600,span),ref=pts.find(p=>p[0]>=-win)||pts[0],dv=L[1]-ref[1];
-  $("trTxt").textContent=Math.abs(dv)<0.3?`Steady over ${ago(win)}`:`${dv>0?"Rising":"Falling"} ${Math.abs(dv).toFixed(1)}° in ${ago(win)}`;
+  const win=Math.min(600,span),ref=pts.find(p=>p[0]>=-win)||pts[0],dv=L[1]-ref[1],dir=Math.abs(dv)<0.3?"flat":dv>0?"up":"down";
+  $("trBig").innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ARW[dir]}"/></svg>${dir==="flat"?"Steady":(dv>0?"+":"−")+Math.abs(dv).toFixed(1)+"°"}`;
+  $("trTxt").textContent=dir==="flat"?`no real change in ${ago(win)}`:`${dv>0?"warming":"cooling"} over ${ago(win)}`;
   rangeText();
 }
 
@@ -436,8 +489,8 @@ async function weather(force){
   if(!cfg||cfg.lat==null){wx=null;renderOut();return}
   const key=cfg.lat+","+cfg.lon;
   if(!force&&wx&&key===wxKey&&Date.now()-wxAt<600000)return renderOut();
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(+cfg.lat)}&longitude=${encodeURIComponent(+cfg.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
-    const j=await r.json(),c=j.current||{};wx={temperature_2m:+c.temperature_2m,relative_humidity_2m:Math.round(+c.relative_humidity_2m),apparent_temperature:+c.apparent_temperature,weather_code:+c.weather_code,wind_speed_10m:+c.wind_speed_10m};wxAt=Date.now();wxKey=key}
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(+cfg.lat)}&longitude=${encodeURIComponent(+cfg.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&timezone=auto`);
+    const j=await r.json(),c=j.current||{};wx={temperature_2m:+c.temperature_2m,relative_humidity_2m:Math.round(+c.relative_humidity_2m),apparent_temperature:+c.apparent_temperature,weather_code:+c.weather_code,wind_speed_10m:+c.wind_speed_10m,is_day:+c.is_day};wxAt=Date.now();wxKey=key}
   catch(e){if(!wx){$("oBody").innerHTML='<p class="fix2">Outside weather needs internet on this device. Indoor readings still work.</p>';return}}
   renderOut();
 }
@@ -447,18 +500,31 @@ function renderOut(){
     return}
   const T=S&&S.temperature.value!=null?S.temperature.value:null,H=S&&S.humidity.value!=null?S.humidity.value:null;
   const o=wx.temperature_2m,oh=wx.relative_humidity_2m,diff=T==null?null:T-o;
-  let cmp="Waiting for the room temperature to compare.",tip="";
+  let cmp="Waiting for the room temperature to compare.",tip=null;
   if(diff!=null){
     cmp=Math.abs(diff)<1?"Your room is about the same as outside.":`Your room is ${Math.abs(diff).toFixed(1)}° ${diff>0?"warmer":"cooler"} than outside.`;
-    if(diff>=2&&T>=24)tip=oh>=80?"Outside is cooler but very humid. A fan may be better than opening windows.":"Open a window: outside air will cool the room.";
-    else if(diff<=-2&&T>=24)tip="Keep windows and curtains closed: outside is hotter.";
-    else if(T<20&&o<T)tip="Keep windows closed to hold the warmth.";
+    if(diff>=2&&T>=24)tip=oh>=80?["mid","Use a fan instead","Outside is cooler but very humid, so open windows bring in damp air.",WIC.fan]:["go","Open a window","Outside air is cooler and will bring the room down.",WIC.win];
+    else if(diff<=-2&&T>=24)tip=["stop","Keep windows closed","Outside is hotter. Close the curtains on the sunny side too.",WIC.shut];
+    else if(T<20&&o<T)tip=["stop","Keep windows closed","Hold the warmth in.",WIC.shut];
   }
-  const age=Math.round((Date.now()-wxAt)/60000);
-  $("oBody").innerHTML=`<p class="cmp">${cmp}</p>
-   <div class="ow"><span><b>${o.toFixed(1)}°</b>${WMO[wx.weather_code]||"Now"}</span><span><b>${Math.round(wx.apparent_temperature)}°</b>Feels like</span><span><b>${oh}%</b>Humidity</span><span><b>${Math.round(wx.wind_speed_10m)}</b>km/h wind</span></div>
-   ${tip?`<p class="tip">${tip}</p>`:""}<p class="hint" style="margin-top:10px">Weather from Open-Meteo, ${age<1?"just updated":age+" min ago"}.</p>`;
+  const age=Math.round((Date.now()-wxAt)/60000),lo=15,hi=40,ip=T==null?null:pct(T,lo,hi),op=pct(o,lo,hi);
+  $("oBody").innerHTML=`<div class="vs"><div class="side in"><span class="lbl">Your room</span><b>${T==null?"--":T.toFixed(1)+"°"}</b></div>
+     <span class="chip">${diff==null?"vs":(diff>0?"+":"−")+Math.abs(diff).toFixed(1)+"°"}</span>
+     <div class="side outd"><span class="lbl">${wxIcon(wx.weather_code,wx.is_day)}${WMO[wx.weather_code]||"Now"}</span><b>${o.toFixed(1)}°</b></div></div>
+   <div class="duel" aria-hidden="true">${ip==null?"":`<span class="seg" style="left:${Math.min(ip,op)}%;width:${Math.abs(ip-op)}%"></span><span class="dot" style="left:${ip}%;background:var(--z)"></span>`}<span class="dot" style="left:${op}%;background:var(--cool)"></span></div>
+   <p class="cmp">${cmp}</p>
+   ${tip?`<div class="tip ${tip[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${tip[3]}"/></svg><div><b>${tip[1]}</b><span>${tip[2]}</span></div></div>`:""}
+   <div class="ow"><span>Feels like <b>${Math.round(wx.apparent_temperature)}°</b></span><span>Humidity <b>${oh}%</b></span><span>Wind <b>${Math.round(wx.wind_speed_10m)} km/h</b></span></div>
+   <p class="hint" style="margin-top:10px">Weather for ${esc(cfg&&cfg.place?cfg.place.split(",")[0]:"your city")} from Open-Meteo, ${age<1?"just updated":age+" min ago"}.</p>`;
 }
+const WIC={win:"M4 3h16v18H4zM12 3v18M4 12h16",shut:"M4 3h16v18H4zM4 8h16M4 13h16M4 18h16",fan:"M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 10c0-4 1-7 4-7s2 5-4 7M14 12c4 0 7 1 7 4s-5 2-7-4M12 14c0 4-1 7-4 7s-2-5 4-7M10 12c-4 0-7-1-7-4s5-2 7 4"};
+function wxIcon(c,day){
+  const sun="M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+   moon="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",cloud="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z",
+   rain=cloud.replace("18h","15h").replace("1 7z","1 4z")+"M8 19l-1 2M12 19l-1 2M16 19l-1 2",storm="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM13 14l-2 4h3l-2 4";
+  const d=c<=1?(day?sun:moon):c===2?(day?"M8 6a3 3 0 1 1 0 .01M8 2v1.5M3.5 6H2":"M11 8a5 5 0 0 1-6-6a5 5 0 1 0 6 6")+"M9 20h9a3.5 3.5 0 0 0 .5-7A5 5 0 0 0 9 14a3 3 0 0 0 0 6z":c>=95?storm:(c>=51&&c<=67)||(c>=80&&c<=82)?rain:c===45||c===48?"M4 9h16M6 13h12M4 17h16":cloud;
+  return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`}
+
 setInterval(()=>weather(false),600000);
 
 // ---------- access from anywhere ----------
@@ -470,7 +536,15 @@ function showAccess(){
   if(REMOTE){$("remPwRow").hidden=!on;b.hidden=!on}
 }
 async function lanLink(){try{const j=await getLan("/api/remote-link");if(j.url){$("remLinkRow").hidden=false;$("remLink").value=j.url;$("remLinkTxt").textContent="Your private link. Anyone with it can see the readings, but nobody can change anything without the password."}}catch(e){}}
-$("remCopy").addEventListener("click",()=>{$("remLink").select();navigator.clipboard?.writeText($("remLink").value);$("remMsg").textContent="Link copied."});
+$("remCopy").addEventListener("click",async()=>{
+  // navigator.clipboard only works on https; the home dashboard is plain http, so fall back to execCommand("copy").
+  const i=$("remLink"),btn=$("remCopy");let ok=false;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(i.value);ok=true}}catch(e){}
+  if(!ok){const ta=document.createElement("textarea");ta.value=i.value;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";
+    document.body.append(ta);ta.select();ta.setSelectionRange(0,ta.value.length);try{ok=document.execCommand("copy")}catch(e){}ta.remove()}
+  window.getSelection()?.removeAllRanges();btn.focus();
+  $("remMsg").textContent=ok?"Link copied. Paste it into a message or note.":"This browser blocked copying. Long-press the link to copy it.";
+  btn.textContent=ok?"Copied":"Copy link";setTimeout(()=>btn.textContent="Copy link",2500)});
 async function hmacHex(key,msg){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   return[...new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(msg)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
 $("remBtn").addEventListener("click",async()=>{
