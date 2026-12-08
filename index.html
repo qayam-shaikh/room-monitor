@@ -722,7 +722,7 @@ function renderAn(){
   if(!AN)return empty("Loading…","Waiting for the monitor.");
   if(AN.log==="fs_error")return empty("Storage problem","The monitor could not open its log storage, so it is not recording. Restart it; if this stays, tell the owner.");
   if(!AN.time_ok)return empty("Clock not set yet","The monitor gets the time from the internet a few seconds after it joins Wi-Fi, and only starts logging once it knows the time.");
-  if(AN.records<12)return empty("Collecting…",`First analytics after an hour. Leave the monitor plugged in. ${AN.records} of 12 five-minute readings so far.`);
+  if(AN.records<1)return empty("Collecting…","The first reading is saved within 5 minutes. Leave the monitor plugged in.");
   $("anEmpty").hidden=true;$("anFull").hidden=false;
   insights();hourly();zones();records();draw24();drawDay();owxLoad();
 }
