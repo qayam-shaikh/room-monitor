@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#edf1f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1820" media="(prefers-color-scheme: dark)">
 <title>Room monitor</title>
+<link rel="preconnect" href="https://broker.hivemq.com:8884">
 <style>
 :root{
   --bg:#edf1f3;--surface:#f8fafb;--ink:#172630;--slate:#5c6b76;--rule:#d3dbe0;
@@ -322,15 +323,32 @@ const KEY=(location.hash.match(/k=([0-9a-f]{24})/)||[])[1]||"";
 const REMOTE=!!KEY||location.protocol==="https:";  // remote view = opened with the private #k= link
 const TOPIC="srm/"+KEY,RS={state:null,history:null,settings:null,online:null};let mq=null,rsAt=0;
 if(REMOTE)document.body.classList.add("remote");
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
-async function startRemote(){
+// Minimal MQTT 3.1.1 client over secure WebSocket (QoS 0). Replaces a 370 KB library: no CDN download.
+function miniMqtt(url,id,on){
+  const enc=new TextEncoder(),str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
+  const vlen=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;o.push(d)}while(n);return o};
+  const pkt=(h,b)=>new Uint8Array([h,...vlen(b.length),...b]);let ws,ping,buf=new Uint8Array(0);
+  function open(){
+    ws=new WebSocket(url,"mqtt");ws.binaryType="arraybuffer";buf=new Uint8Array(0);
+    ws.onopen=()=>ws.send(pkt(0x10,[...str("MQTT"),4,2,0,60,...str(id)]));
+    ws.onmessage=ev=>{const a=new Uint8Array(ev.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;
+      for(;;){if(buf.length<2)return;let m=1,v=0,i=1,d;do{if(i>=buf.length)return;d=buf[i++];v+=(d&127)*m;m*=128}while(d&128);
+        if(buf.length<i+v)return;const h=buf[0],b=buf.slice(i,i+v);buf=buf.slice(i+v);
+        if(h>>4===2){on.up();clearInterval(ping);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xC0,0])),30000)}
+        else if(h>>4===3){const tl=(b[0]<<8)|b[1];let p=2+tl;if((h>>1)&3)p+=2;on.msg(new TextDecoder().decode(b.subarray(2,2+tl)),b.subarray(p))}}};
+    ws.onclose=()=>{clearInterval(ping);on.down();setTimeout(open,3000)};ws.onerror=()=>ws.close();
+  }
+  open();
+  return{subscribe:tp=>ws.send(pkt(0x82,[0,1,...str(tp),0])),publish:(tp,s)=>ws.send(pkt(0x30,[...str(tp),...enc.encode(s)]))};
+}
+function startRemote(){
   if(!KEY){$("linkTxt").textContent="This link is incomplete. Open the full link from your report.";document.body.classList.add("lost");return}
-  try{await loadScript("https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js")}catch(e){await loadScript("https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js")}
-  mq=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"srmweb-"+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
-  mq.on("connect",()=>mq.subscribe(TOPIC+"/#"));
-  mq.on("message",(tp,m)=>{const k=tp.slice(TOPIC.length+1),s=new TextDecoder().decode(m);
-    if(k==="online"){RS.online=s;return}
-    if(k in RS){try{RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings})[k](JSON.parse(s));if(k==="state")rsAt=Date.now();if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}});
+  mq=miniMqtt("wss://broker.hivemq.com:8884/mqtt","srmweb-"+Math.random().toString(16).slice(2,10),{
+    up:()=>mq.subscribe(TOPIC+"/#"),down:()=>{},
+    msg:(tp,m)=>{const k=tp.slice(TOPIC.length+1),s=new TextDecoder().decode(m);
+      if(k==="online"){RS.online=s;if(s==="0")poll1();return}
+      if(k in RS){try{RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings})[k](JSON.parse(s));
+        if(k==="state"){rsAt=Date.now();live(RS.state)}if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}}});
 }
 // Data from the relay is untrusted (anyone holding the link could publish to the topic):
 // rebuild every message with only the expected fields, numbers checked, strings escaped.
@@ -357,8 +375,10 @@ async function getRemote(u){
 }
 async function getLan(u){const c=new AbortController(),k=setTimeout(()=>c.abort(),2500);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(k)}}
 const get=u=>REMOTE?getRemote(u):getLan(u);
+function live(s){render(s);last=Date.now();document.body.classList.remove("lost");$("linkTxt").textContent=REMOTE?"Live from anywhere":"Live";rangeText()}
+async function poll1(){try{live(await get("/api/state"))}catch(e){document.body.classList.add("lost");$("linkTxt").textContent=!REMOTE?"Can't reach the monitor. Retrying…":RS.online==="0"?"Monitor is unplugged or remote access is off":"Connecting through the internet…"}}
 async function poll(){
-  try{const s=await get("/api/state");render(s);last=Date.now();document.body.classList.remove("lost");$("linkTxt").textContent=REMOTE?"Live from anywhere":"Live";rangeText()}
+  try{live(await get("/api/state"))}
   catch(e){document.body.classList.add("lost");$("linkTxt").textContent=!REMOTE?"Can't reach the monitor. Retrying…":RS.online==="0"?"Monitor is unplugged or remote access is off":"Connecting through the internet…"}
   setTimeout(poll,2000);
 }
