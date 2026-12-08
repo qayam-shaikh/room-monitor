@@ -318,8 +318,8 @@ function draw(){
 }
 
 // ---------- remote mode (GitHub Pages + MQTT relay; the ESP32 publishes, no laptop involved) ----------
-const REMOTE=location.protocol==="https:";
 const KEY=(location.hash.match(/k=([0-9a-f]{24})/)||[])[1]||"";
+const REMOTE=!!KEY||location.protocol==="https:";  // remote view = opened with the private #k= link
 const TOPIC="srm/"+KEY,RS={state:null,history:null,settings:null,online:null};let mq=null,rsAt=0;
 if(REMOTE)document.body.classList.add("remote");
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
@@ -330,8 +330,24 @@ async function startRemote(){
   mq.on("connect",()=>mq.subscribe(TOPIC+"/#"));
   mq.on("message",(tp,m)=>{const k=tp.slice(TOPIC.length+1),s=new TextDecoder().decode(m);
     if(k==="online"){RS.online=s;return}
-    if(k in RS){try{RS[k]=JSON.parse(s);if(k==="state")rsAt=Date.now();if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}});
+    if(k in RS){try{RS[k]=({state:cleanState,history:cleanHistory,settings:cleanSettings})[k](JSON.parse(s));if(k==="state")rsAt=Date.now();if(k==="settings"){cfg=RS.settings;showCfg()}if(k==="history"){hist=RS.history;draw()}}catch(e){}}});
 }
+// Data from the relay is untrusted (anyone holding the link could publish to the topic):
+// rebuild every message with only the expected fields, numbers checked, strings escaped.
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>typeof v==="number"&&Number.isFinite(v)?v:null, bool=v=>v===true;
+const LV=new Set(["NONE","COLD","COOL","COMFORTABLE","WARM","HOT","TOO_HOT","DRY","GOOD","HUMID","VERY_HUMID"]),VD=new Set(["GOOD","CAUTION","NOT_RECOMMENDED","UNKNOWN"]);
+const lv=v=>LV.has(v)?v:"NONE";
+function cleanState(s){s=s||{};const t=s.temperature||{},h=s.humidity||{},d=s.distance||{},r=s.ir||{},c=s.comfort||{},a=s.access||{},w=s.wifi||{};
+  return{uptime_s:num(s.uptime_s)??0,heap_free:num(s.heap_free)??0,wifi:{ip:esc(w.ip||"").slice(0,40),rssi:num(w.rssi)??0},
+   temperature:{connected:bool(t.connected),value:num(t.value),raw:num(t.raw),heat_index:num(t.heat_index),level:lv(t.level)},
+   humidity:{connected:bool(h.connected),value:num(h.value),raw:num(h.raw),level:lv(h.level)},
+   distance:{connected:bool(d.connected),cm:num(d.cm)},ir:{connected:bool(r.connected),detected:bool(r.detected),analog:num(r.analog)??0},
+   comfort:{verdict:VD.has(c.verdict)?c.verdict:"UNKNOWN",warnings:(Array.isArray(c.warnings)?c.warnings:[]).slice(0,6).map(x=>esc(x).slice(0,200))},
+   access:{remote:true,remote_enabled:bool(a.remote_enabled),public_url:"",cloud:esc(a.cloud||"").slice(0,20)}}}
+function cleanSettings(s){s=s||{};return{temp_offset:num(s.temp_offset)??0,hum_offset:num(s.hum_offset)??0,dist_offset_cm:num(s.dist_offset_cm)??0,
+  lat:num(s.lat),lon:num(s.lon),place:String(s.place||"").slice(0,48),remote_enabled:bool(s.remote_enabled),public_url:""}}
+function cleanHistory(s){s=s||{};const a=x=>(Array.isArray(x)?x:[]).slice(-240).map(v=>num(v));return{interval_s:num(s.interval_s)||10,t:a(s.t),h:a(s.h)}}
 async function getRemote(u){
   if(RS.online==="0")throw new Error("offline");
   const k=u.includes("state")?"state":u.includes("history")?"history":"settings";
@@ -400,8 +416,8 @@ async function weather(force){
   if(!cfg||cfg.lat==null){wx=null;renderOut();return}
   const key=cfg.lat+","+cfg.lon;
   if(!force&&wx&&key===wxKey&&Date.now()-wxAt<600000)return renderOut();
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
-    const j=await r.json();wx=j.current;wxAt=Date.now();wxKey=key}
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(+cfg.lat)}&longitude=${encodeURIComponent(+cfg.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
+    const j=await r.json(),c=j.current||{};wx={temperature_2m:+c.temperature_2m,relative_humidity_2m:Math.round(+c.relative_humidity_2m),apparent_temperature:+c.apparent_temperature,weather_code:+c.weather_code,wind_speed_10m:+c.wind_speed_10m};wxAt=Date.now();wxKey=key}
   catch(e){if(!wx){$("oBody").innerHTML='<p class="fix2">Outside weather needs internet on this device. Indoor readings still work.</p>';return}}
   renderOut();
 }
